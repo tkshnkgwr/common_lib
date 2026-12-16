@@ -55,6 +55,7 @@ pub fn play_system_sound(sound_type: SoundType) {
             SoundType::Question => MB_ICONQUESTION,
         };
 
+        // SAFETY: Win32 `MessageBeep` は定義済み `MESSAGEBOX_STYLE` 定数のみを受け取る安全な API である。
         unsafe {
             let _ = MessageBeep(u_type);
         }

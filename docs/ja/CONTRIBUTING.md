@@ -16,14 +16,15 @@ Rust (stable, 2024 エディション以降) がインストールされてい�
 ### コミット前・プッシュ前の検証プロセス
 変更をコミットまたはプルリクエストとして送信する前に、必ずローカル環境で以下の検証パイプラインを実行し、エラーや警告がゼロであることを確認してください。
 
-1. **ユニットテストの実行**:
+1. **ユニットテスト・Doc-test の実行**:
    ```bash
-   cargo test
+   cargo test --all-features --all-targets
+   cargo test --all-features --doc
    ```
 2. **Clippy (静的解析ツール) の実行**:
    コードが Rust の推奨されるスタイルに準拠しており、警告がないことを確認します。
    ```bash
-   cargo clippy --all-targets -- -D warnings
+   cargo clippy --all-features --all-targets -- -D warnings
    ```
 3. **Rustfmt (フォーマッタ) の確認**:
    コードのフォーマットが Rust 標準のガイドラインに厳密に準拠しているか確認します。
@@ -32,7 +33,7 @@ Rust (stable, 2024 エディション以降) がインストールされてい�
    ```
 4. **Rustdoc ビルドの確認**:
    ```bash
-   cargo doc --no-deps --document-private-items
+   cargo doc --all-features --no-deps --document-private-items
    ```
 
 ---
@@ -41,7 +42,7 @@ Rust (stable, 2024 エディション以降) がインストールされてい�
 
 - **ユニットテストの追加**: 新機能の追加やコアロジックの修正を行う場合は、必ず関連するユニットテストを追加・拡張してください。
 - **ドキュメンテーション**: すべてのパブリック API (`pub fn`, `pub struct`, `pub enum` 等) には、ドキュメンテーションコメント (`///`) を記述してください。また、APIの仕様に変更があった場合は `docs/ja/SPEC.md` や `docs/ja/DIAGRAM.md` を忘れずに更新してください。
-- **設定ファイル・CI定義の保護**: `.github/workflows/` 下のワークフロー定義、`.github/dependabot.yml`、`.editorconfig` などを変更する場合は、必ず `CHANGELOG.md` にその変更内容と理由を記録してください。
+- **設定ファイル・CI定義の保護**: `.github/workflows/` 下のワークフロー定義、`.github/dependabot.yml`、`.gitattributes` などを変更する場合は、必ず `docs/ja/CHANGELOG.md` および `docs/en/CHANGELOG.md` にその変更内容と理由を記録してください。
 
 ---
 

@@ -12,10 +12,11 @@ Ensure code and documentation meet all quality criteria before initiating a rele
 
 1. **Pass Quality Verification Pipeline**:
    ```bash
-   cargo test
-   cargo clippy --all-targets -- -D warnings
+   cargo test --all-features --all-targets
+   cargo test --all-features --doc
+   cargo clippy --all-features --all-targets -- -D warnings
    cargo fmt --check
-   cargo doc --no-deps --document-private-items
+   cargo doc --all-features --no-deps --document-private-items
    ```
 2. **Verify Documentation Updates**:
    - Update release notes in both `docs/en/CHANGELOG.md` and `docs/ja/CHANGELOG.md`.
@@ -44,7 +45,7 @@ Ensure code and documentation meet all quality criteria before initiating a rele
 
 1. **Release Build Check**:
    ```bash
-   cargo build --release
+   cargo build --release --all-features
    ```
 2. **Git Commit & Tag Creation**:
    ```bash

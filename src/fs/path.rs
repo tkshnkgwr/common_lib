@@ -237,6 +237,7 @@ mod tests {
 
     #[test]
     fn test_expand_env_vars_percent() {
+        // SAFETY: 各テスト固有の一意な環境変数名のみを設定しており、他テストと競合しない。
         unsafe {
             std::env::set_var("COMMON_LIB_TEST_VAR", "test_value");
         }
@@ -249,6 +250,7 @@ mod tests {
 
     #[test]
     fn test_expand_env_vars_dollar() {
+        // SAFETY: 各テスト固有の一意な環境変数名のみを設定しており、他テストと競合しない。
         unsafe {
             std::env::set_var("COMMON_LIB_TEST_DOLLAR", "dollar_val");
         }
@@ -290,6 +292,7 @@ mod tests {
         assert_eq!(expand_env_vars(""), PathBuf::new());
         assert_eq!(expand_env_vars("   "), PathBuf::new());
 
+        // SAFETY: 各テスト固有の一意な環境変数名のみを設定しており、他テストと競合しない。
         unsafe {
             std::env::set_var("COMMON_LIB_TEST_QUOTES", "quoted_value");
         }

@@ -4,6 +4,41 @@
 
 本プロジェクトの変更履歴です。
 
+## [0.5.0] - 2026-12-16
+
+### Added
+- **脱皮型自己更新＆インプレース・スワップモジュール (`auto_update`, `auto_update` feature)**:
+  - GitHub Releases API 照会（ETag / TTL キャッシュ、リトライ、プレリリース・スキップバージョン対応）。
+  - ストリーミングダウンロード（進捗コールバック・キャンセル対応）、既定必須の SHA-256 チェックサム検証、および ZIP 展開。
+  - Windows の実行中ファイルロックを回避する `.old` インプレース・リネーム＆スワップ、ペアバイナリ同期、再起動ユーティリティ。
+  - 起動時の `*.old` および一時ステージングディレクトリ自動クリーンアップ、サイズローテーション付きログ出力、`MockReleaseBuilder` テスト基盤。
+  - オプトイン依存（`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`）を `auto_update` および `full` feature に統合。
+- **新規共通ユーティリティモジュール群**:
+  - `fs::recent`（MRU・お気に入り履歴管理 `RecentManager`）、`fs::archive`（CP932・ZIPボム対策付き安全 ZIP 展開、`archive` feature）。
+  - `diagnostics::panic_log`（GUI/TUI/CLI 共通パニック・致命的エラーログ自動保存＆ローテーション）。
+  - `text::ja_conv`（全角/半角・かな/カナ・大文字/小文字変換）、`text::migemo`（内蔵辞書＋SKK辞書対応のローマ字日本語インクリメンタル検索、`migemo` feature）。
+  - `desktop::ime`（Windows IME ON/OFF 状態取得・制御）、`desktop::window_state`（ウィンドウ位置・サイズ永続化＆画面外脱出防止ガード、`window_state` feature）、`desktop::shell_integration`（Windows 右クリックメニュー＆SendTo 登録・解除、`windows_shell` feature）。
+  - `Error::Serialization(String)` バリアントを追加。
+- **パフォーマンスベンチマーク ＆ 品質基盤**:
+  - `criterion` を用いたベンチマークテスト（`benches/text_diff.rs`, `benches/encoding.rs`）を追加。
+  - `.gitattributes` を配置して改行コードを LF 統一し、`.github/workflows/ci.yml`・`release.yml` を `--all-features` / `cargo doc` 検証対応へ強化。
+
+### Changed
+- `egui` オプショナル依存を `0.29` から `0.38` へ更新（`FontDefinitions` の `Arc<FontData>` 対応）。
+- `compute_diff` のバックトラック結果構築を `insert(0)` から `push` + `reverse` へ最適化、`format_bytes` を `f64` 精度化。
+
+### Fixed
+- `crypto::encrypt_data` / `decrypt_data` で空キー入力時にインデックス範囲外パニックが発生する不具合を修正。
+- `auto_update::log::format_utc_timestamp` の UTC 日付変換定数誤り（境界日アンダーフロー）を修正。
+- `auto_update::download` およびステージングディレクトリ名に対するパストラバーサル検証、SHA-256 チェックサムの 64 桁 16 進検証、スワップ失敗時のロールバック安全性、および `apply()` 失敗時の `Failed` 状態遷移を修正。
+- `text::count_occurrences` で検索語の大文字が小文字化されない不具合、および `text::migemo` の記号入力時正規表現エスケープ漏れを修正。
+- `desktop::ime::set_ime_open_status` の非 Windows スタブ戻り値を RustDoc 仕様（`false`）と一致させ、`diagnostics::panic_log` のユーザーコールバックを `catch_unwind` で保護。
+
+### Removed
+- ルート直下の旧 `CHANGELOG.md` を削除し、`docs/ja/CHANGELOG.md` および `docs/en/CHANGELOG.md` へ一本化。
+
+---
+
 ## [0.4.0] - 2026-10-27
 
 ### Changed

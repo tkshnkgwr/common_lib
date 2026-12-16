@@ -15,6 +15,8 @@ pub enum Error {
     Toast(String),
     /// 入出力・ファイル操作に関するエラー。
     Io(String),
+    /// シリアライズ／デシリアライズ（JSON 変換等）に関するエラー。
+    Serialization(String),
 }
 
 impl std::error::Error for Error {}
@@ -28,6 +30,7 @@ impl fmt::Display for Error {
             }
             Error::Toast(msg) => write!(f, "Toast notification error: {}", msg),
             Error::Io(msg) => write!(f, "IO error: {}", msg),
+            Error::Serialization(msg) => write!(f, "Serialization error: {}", msg),
         }
     }
 }
@@ -67,6 +70,9 @@ mod tests {
 
         let err4 = Error::Io("file not found".to_string());
         assert_eq!(err4.to_string(), "IO error: file not found");
+
+        let err5 = Error::Serialization("invalid json".to_string());
+        assert_eq!(err5.to_string(), "Serialization error: invalid json");
     }
 
     #[test]

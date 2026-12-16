@@ -6,6 +6,14 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod ja_conv;
+#[cfg(feature = "migemo")]
+pub mod migemo;
+
+pub use ja_conv::{ConversionType, convert_text};
+#[cfg(feature = "migemo")]
+pub use migemo::MigemoEngine;
+
 /// テキストの差分タイプを表す列挙型。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum DiffType {
@@ -44,7 +52,8 @@ pub fn count_occurrences(text: &str, word: &str) -> usize {
     if word.is_empty() {
         return 0;
     }
-    text.to_lowercase().matches(word).count()
+    let needle = word.to_lowercase();
+    text.to_lowercase().matches(&needle).count()
 }
 
 /// 2つのテキストを行単位で比較し、LCS（最長共通部分列）アルゴリズムを用いて差分結果を返します。
@@ -82,42 +91,34 @@ pub fn compute_diff(old_text: &str, new_text: &str) -> Vec<DiffPart> {
         }
     }
 
-    let mut result = Vec::new();
+    let mut result = Vec::with_capacity(old_len.max(new_len));
     let mut i = old_len;
     let mut j = new_len;
 
     while i > 0 || j > 0 {
         if i > 0 && j > 0 && old_lines[i - 1] == new_lines[j - 1] {
-            result.insert(
-                0,
-                DiffPart {
-                    diff_type: DiffType::Unchanged,
-                    value: old_lines[i - 1].to_string(),
-                },
-            );
+            result.push(DiffPart {
+                diff_type: DiffType::Unchanged,
+                value: old_lines[i - 1].to_string(),
+            });
             i -= 1;
             j -= 1;
         } else if j > 0 && (i == 0 || dp[i][j - 1] >= dp[i - 1][j]) {
-            result.insert(
-                0,
-                DiffPart {
-                    diff_type: DiffType::Added,
-                    value: new_lines[j - 1].to_string(),
-                },
-            );
+            result.push(DiffPart {
+                diff_type: DiffType::Added,
+                value: new_lines[j - 1].to_string(),
+            });
             j -= 1;
         } else {
-            result.insert(
-                0,
-                DiffPart {
-                    diff_type: DiffType::Removed,
-                    value: old_lines[i - 1].to_string(),
-                },
-            );
+            result.push(DiffPart {
+                diff_type: DiffType::Removed,
+                value: old_lines[i - 1].to_string(),
+            });
             i -= 1;
         }
     }
 
+    result.reverse();
     result
 }
 
@@ -139,11 +140,11 @@ pub fn format_bytes(bytes: u64) -> String {
     if bytes < 1024 {
         format!("{}B", bytes)
     } else if bytes < 1024 * 1024 {
-        format!("{:.1}K", bytes as f32 / 1024.0)
+        format!("{:.1}K", bytes as f64 / 1024.0)
     } else if bytes < 1024 * 1024 * 1024 {
-        format!("{:.1}M", bytes as f32 / 1024.0 / 1024.0)
+        format!("{:.1}M", bytes as f64 / (1024.0 * 1024.0))
     } else {
-        format!("{:.1}G", bytes as f32 / 1024.0 / 1024.0 / 1024.0)
+        format!("{:.1}G", bytes as f64 / (1024.0 * 1024.0 * 1024.0))
     }
 }
 
@@ -227,6 +228,9 @@ mod tests {
             1
         );
         assert_eq!(count_occurrences("テスト テスト テスト", "テスト"), 3);
+        // 検索ワードに大文字が含まれていても大文字小文字を区別しないこと
+        assert_eq!(count_occurrences("Hello World hello", "WORLD"), 1);
+        assert_eq!(count_occurrences("Hello World hello", "Hello"), 2);
         // 検索ワードが対象テキストより長い場合
         assert_eq!(count_occurrences("Short", "Very Long Word"), 0);
     }

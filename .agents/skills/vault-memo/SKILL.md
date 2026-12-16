@@ -1,13 +1,13 @@
 ---
 name: vault-memo
 description: >-
-  Use this skill when the user asks to save discussion, design ideas, or technical notes
-  into Obsidian Vault (e.g., "一時メモにして", "Vaultにメモして", "これ一時メモにして", "Vaultにメモ").
+  対話内容・設計アイデア・技術メモをObsidian Vault（01.FleetingNote）へ一時メモとして保存する際に使用するスキル
+  （例:「一時メモにして」「Vaultにメモして」「これ一時メモにして」「Vaultにメモ」）。
 ---
 
 # Vault 一時メモ保存スキル (vault-memo)
 
-別プロジェクト（自作アプリ開発等）での対話において、有益な知見・設計アイデア・検討ログが出た際に、Obsidian Vault の受信箱（`01.FleetingNote`）へ一時メモとして自動保存するためのスキルです。
+common_lib プロジェクトでの対話において、有益な知見・設計アイデア・検討ログが出た際に、Obsidian Vault の受信箱（`01.FleetingNote`）へ一時メモとして自動保存するためのスキルです。
 
 ---
 
@@ -25,7 +25,7 @@ description: >-
 ### ステップ 1: 会話内容の抽出・構造化
 1. **対象範囲の判定**:
    - ボスが「ここでの○○に関して」と特定テーマを指定した場合はその内容。
-   - 指定がない場合は、直前の対話で議論・決定された技術的知見、設計アイデア、ハマりどころの解決策などを網羅的に抽出する。
+   - 指定がない場合は、直前の対話で議論・決定された技術的知見（共通API設計、Feature分割、Win32/egui連携、自動更新機構の設計等）を網羅的に抽出する。
 2. **手厚い情報密度の確保**:
    - 単なる数行の要約で終わらせず、背景・文脈・具体的なコード片やコマンド・検討した理由をしっかり残し、後からVault側で読み返した際に当時の文脈が完全に復元できる「骨太な一時メモ」とする。
 
@@ -39,7 +39,7 @@ date: YYYY-MM-DD
 tags:
   - AI
   - memo
-  - <トピックに応じたタグ（例: rust, egui, architecture, win32, dev 等）>
+  - <トピックに応じたタグ（例: rust, common_lib, crate, win32, egui, auto_update, architecture 等）>
 ---
 
 # <タイトル>

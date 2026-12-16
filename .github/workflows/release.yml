@@ -28,9 +28,11 @@ jobs:
 
       - name: Enable Rust cache
         uses: swatinem/rust-cache@v2
+        with:
+          workspaces: common_lib
 
       - name: Build release binary
-        run: cargo build --release
+        run: cargo build --release --all-features
 
       - name: Create Draft Release
         uses: softprops/action-gh-release@v2

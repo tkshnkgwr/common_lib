@@ -4,14 +4,19 @@
 //!
 //! ## 提供モジュール
 //! - [`encoding`] - 文字コード（UTF-8, UTF-8 BOM, Shift_JIS, EUC-JP）および改行コードの自動判定・安全デコード
-//! - [`fs`] - `%USERPROFILE%` 等の環境変数展開、パス論理正規化、ファイル・ディレクトリの絵文字アイコン判定
-//! - [`desktop`] - Named Mutex によるアプリ二重起動防止、egui 日本語フォント自動登録 (`egui` feature)、Windows トースト通知・効果音 (`toast` feature)
-//! - [`crypto`] - 簡易データ暗号化・復号
-//! - [`text`] - テキスト差分計算（LCS）、単語出現頻度カウント、バイト数表記、タグ自動提案
+//! - [`fs`] - `%USERPROFILE%` 等の環境変数展開、パス論理正規化、絵文字アイコン判定、最近使ったファイル (MRU) 管理、安全な ZIP 書庫展開 (`archive` feature)
+//! - [`desktop`] - Named Mutex によるアプリ二重起動防止、Windows IME 制御、ウィンドウ状態永続化 (`window_state` feature)、Windows シェル連携 (`windows_shell` feature)、egui 日本語フォント自動登録 (`egui` feature)、Windows トースト通知・効果音 (`toast` feature)
+//! - [`diagnostics`] - GUI / TUI / CLI 共通のパニックログ・致命的エラーログ自動保存およびローテーション
+//! - [`crypto`] - 簡易データ難読化・復号
+//! - [`text`] - テキスト差分計算（LCS）、日本語文字種変換 (`ja_conv`)、Migemo インクリメンタル検索 (`migemo` feature)、単語出現頻度カウント、バイト数表記、タグ自動提案
 //! - [`error`] - クレート共通のエラー型および結果型
+//! - [`auto_update`] - GitHub Releases 連携の脱皮型自己更新＆インプレース・スワップエンジン (`auto_update` feature)
 
+#[cfg(feature = "auto_update")]
+pub mod auto_update;
 pub mod crypto;
 pub mod desktop;
+pub mod diagnostics;
 pub mod encoding;
 pub mod error;
 pub mod fs;
@@ -19,11 +24,15 @@ pub mod text;
 
 // エクスポートする基本型と関数の再エクスポート
 pub use crypto::{DEFAULT_SECRET_KEY, decrypt_data, encrypt_data, is_encrypted};
-pub use desktop::check_single_instance;
+pub use desktop::{check_single_instance, get_ime_open_status, set_ime_open_status};
+pub use diagnostics::{PanicLogConfig, install_panic_hook, record_fatal_error};
 pub use encoding::{EncodingType, LineEnding, detect_encoding, detect_line_ending, to_utf8_lossy};
 pub use error::{Error, Result};
-pub use fs::{expand_env_vars, get_file_icon, normalize_path};
-pub use text::{DiffPart, DiffType, compute_diff, count_occurrences, format_bytes, suggest_tags};
+pub use fs::{RecentManager, expand_env_vars, get_file_icon, normalize_path};
+pub use text::{
+    ConversionType, DiffPart, DiffType, compute_diff, convert_text, count_occurrences,
+    format_bytes, suggest_tags,
+};
 
 /// 2つの値を加算します。
 ///

@@ -1,13 +1,14 @@
 # CLAUDE.md — AIアシスタント最優先ルール
 
 > [!IMPORTANT]
-> This file constraints the behavior of Claude (Cline/Roo Code etc.) in this workspace.
+> このファイルは、本ワークスペース（common_lib: 自作アプリ群で共有されるRust製コア基盤ライブラリ）における Claude（Claude Code / Cline / Roo Code 等）の振る舞いを拘束する最優先指令書です。
 
-## 📜 Absolute System Rules (Load RULES.md)
+## 📜 絶対遵守ルール（RULES.mdのロード）
 
-When working in this workspace, you MUST load and strictly adhere to the following global rules as the highest priority:
+本ワークスペースで活動するにあたり、以下の共通絶対ルールを最優先でロードし、すべての行動において遵守してください。
 
-👉 **[Global Rules (RULES.md)](./RULES.md)**
+👉 **[共通絶対ルール (RULES.md)](./RULES.md)**
 
-- Apply the rules specified in `RULES.md` ("No auto-commit/push", "Vertical alignment of Markdown tables", "Address the user as 'ボス' in Japanese") without exception.
-- Perform a self-check against the above rules before every tool execution and file write.
+- 上記 `RULES.md` に記載されている「**自動コミット/Pushの絶対禁止**」「**Markdownテーブルの垂直整列**」「**呼称：ボス（日本語応答）**」「**ローカル絶対パスの環境変数化（%USERPROFILE%統一 ＆ ボス記述の自律補正）**」「**高速CLIツール（rg/fd/jq/bat）の標準利用**」のルールを無条件で適用すること。
+- 各種作業手順（コード事前検証、Gitコミット、Markdownテーブル整形、ドキュメント日英同期、Obsidian Vaultへの一時メモ保存等）は、`.agents/skills/` 配下のスキル定義に従って適切に実行すること。
+- 毎回の処理実行時、およびファイル出力の直前に、上記ルールへの自己適合チェックを強制的に実施すること。

@@ -326,3 +326,50 @@ fn main() {
     println!("Decrypted: {}", decrypted);
 }
 ```
+
+---
+
+## 12. GitHub Releases Self-Update & In-Place Swap (`auto_update`)
+
+With `features = ["auto_update"]`, clean up leftover `.old` binaries on startup, check GitHub Releases, verify SHA-256 checksums, swap the running binary in place, and restart cleanly.
+
+```rust
+use common_lib::auto_update::{
+    UpdateCheckResult, UpdateConfig, UpdateManager, cleanup_old_binaries,
+    default_platform_asset_filter,
+};
+
+fn run_auto_update() -> common_lib::auto_update::Result<()> {
+    // 1. Clean up *.old binaries and staging remnants on startup
+    let _removed = cleanup_old_binaries();
+
+    // 2. Build update configuration (SHA-256 verification is required by default)
+    let config = UpdateConfig::new("owner", "my-app", env!("CARGO_PKG_VERSION"), "my-app.exe")
+        .with_asset_filter(default_platform_asset_filter())
+        .with_pair_bin("my-app-cli.exe");
+
+    let manager = UpdateManager::new(config);
+
+    // 3. Check GitHub Releases (force = false uses TTL/ETag cache)
+    if let UpdateCheckResult::UpdateAvailable {
+        latest_release,
+        target_asset,
+        sha256_asset,
+        ..
+    } = manager.check(false)?
+    {
+        // 4. Stream download, verify SHA-256, and extract ZIP archive
+        let staging_dir = manager.download(
+            &latest_release,
+            &target_asset,
+            sha256_asset.as_ref(),
+            None,
+        )?;
+
+        // 5. Rename running binary to .old, place new binary, and restart
+        manager.apply_and_restart(&staging_dir)?;
+    }
+
+    Ok(())
+}
+```

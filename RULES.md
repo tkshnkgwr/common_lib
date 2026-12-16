@@ -47,11 +47,13 @@
 
 ## 🧰 ワークスペース・スキル一覧
 
-| スキル名            | 役割・トリガー条件                                               | 参照先                                                                   |
-| :------------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------------- |
-| `rust-verification` | Rust コード変更時の事前検証 (`cargo check`/`test`/`clippy`/`fmt`) | [.agents/skills/rust-verification/SKILL.md](file:///.agents/skills/rust-verification/SKILL.md) |
-| `git-commit`        | ボスから明示的なコミット・Push指示があった際の安全実行手順・規約 | [.agents/skills/git-commit/SKILL.md](file:///.agents/skills/git-commit/SKILL.md)               |
-| `markdown-table`    | Markdown テーブル作成・編集時の垂直整列ガイド（gVim視認性）      | [.agents/skills/markdown-table/SKILL.md](file:///.agents/skills/markdown-table/SKILL.md)       |
+| スキル名            | 役割・トリガー条件                                                     | 参照先                                                                                         |
+| :------------------ | :--------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| `rust-verification` | Rust コード変更時の事前検証 (`cargo check`/`test`/`clippy`/`fmt`)      | [.agents/skills/rust-verification/SKILL.md](file:///.agents/skills/rust-verification/SKILL.md) |
+| `git-commit`        | ボスから明示的なコミット・タグ付け・Push指示があった際の安全実行手順   | [.agents/skills/git-commit/SKILL.md](file:///.agents/skills/git-commit/SKILL.md)               |
+| `markdown-table`    | Markdown テーブル作成・編集時の垂直整列ガイド（gVim視認性）            | [.agents/skills/markdown-table/SKILL.md](file:///.agents/skills/markdown-table/SKILL.md)       |
+| `docs-sync`         | コード変更後のドキュメント更新・監査・日英バイリンガル同期ワークフロー | [.agents/skills/docs-sync/SKILL.md](file:///.agents/skills/docs-sync/SKILL.md)                 |
+| `vault-memo`        | 対話内容・設計アイデア等を Obsidian Vault へ一時メモ保存               | [.agents/skills/vault-memo/SKILL.md](file:///.agents/skills/vault-memo/SKILL.md)               |
 
 ---
 

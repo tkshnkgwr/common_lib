@@ -1,11 +1,11 @@
 ---
 name: markdown-table
 description: >-
-  Use this skill when creating or editing Markdown tables in documents or notes for the common_lib project,
-  ensuring strict vertical alignment of pipes and hyphens for plain-text editors like gVim.
+  common_libプロジェクトのドキュメントやメモでMarkdownテーブルを作成・編集する際に使用するスキル。
+  gVim等のプレーンテキストエディタでも視認しやすいよう、パイプ(|)とハイフン(-)を厳密に垂直整列させる。
 ---
 
-# Markdown Table Vertical Alignment Guide
+# Markdown テーブル垂直整列ガイド
 
 本スキルは、Markdown 内でテーブル（表組み）を作成・編集する際に、プレビュー画面だけでなく生テキスト（gVim 等）で閲覧した際にも一目で構造がわかるよう、文字幅を考慮した垂直整列を行うための手順書です。
 
@@ -19,20 +19,24 @@ description: >-
 
 ### 良い例（整然と垂直整列されている）
 ```markdown
-| オプション | 型     | 初期値 | 説明                       |
-| :--------- | :----- | :----- | :------------------------- |
-| `--delay`  | String | None   | 起動遅延または指定時刻     |
-| `--theme`  | String | system | テーマ（dark/light/system）|
-| `--blink`  | bool   | false  | 点滅アニメーション         |
+| モジュール名  | 役割・責務                                         | 必要な Feature          |
+| :------------ | :------------------------------------------------- | :---------------------- |
+| `encoding`    | 文字コード自動判定・UTF-8/Shift_JIS 変換           | なし（デフォルト有効）  |
+| `crypto`      | DPAPI 等による暗号化・復号ユーティリティ           | なし（Windows向け）     |
+| `fs`          | パス解決・アイコン抽出・ファイルシステム補助       | なし（一部 Windows）    |
+| `desktop`     | フォント読み込み・デスクトップ通知（Toast）連携    | `egui` / `toast` 等     |
+| `auto_update` | GitHub Releases 確認・ダウンロード・自己更新機構   | `auto_update`           |
 ```
 
 ### 悪い例（列位置がバラバラで生テキストで構造が掴めない）
 ```markdown
-| オプション | 型 | 初期値 | 説明 |
-| --- | --- | --- | --- |
-| `--delay` | String | None | 起動遅延または指定時刻 |
-| `--theme` | String | system | テーマ（dark/light/system）|
-| `--blink` | bool | false | 点滅アニメーション |
+| モジュール名 | 役割・責務 | 必要な Feature |
+| --- | --- | --- |
+| `encoding` | 文字コード自動判定・UTF-8/Shift_JIS 変換 | なし（デフォルト有効） |
+| `crypto` | DPAPI 等による暗号化・復号ユーティリティ | なし（Windows向け） |
+| `fs` | パス解決・アイコン抽出・ファイルシステム補助 | なし（一部 Windows） |
+| `desktop` | フォント読み込み・デスクトップ通知（Toast）連携 | `egui` / `toast` 等 |
+| `auto_update` | GitHub Releases 確認・ダウンロード・自己更新機構 | `auto_update` |
 ```
 
 ## 3. 作成・編集後のチェックリスト

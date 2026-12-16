@@ -6,6 +6,7 @@
 
 use egui::{FontData, FontDefinitions, FontFamily};
 use std::fs;
+use std::sync::Arc;
 
 /// システムにインストールされた日本語フォントを探索し、`egui::Context` の最優先フォントとして登録します。
 ///
@@ -49,9 +50,10 @@ pub fn setup_japanese_fonts(ctx: &egui::Context) -> bool {
     let mut loaded = false;
     for path in &font_candidates {
         if let Ok(font_data) = fs::read(path) {
-            fonts
-                .font_data
-                .insert("japanese_font".to_owned(), FontData::from_owned(font_data));
+            fonts.font_data.insert(
+                "japanese_font".to_owned(),
+                Arc::new(FontData::from_owned(font_data)),
+            );
 
             // Proportionalフォントの最優先として登録
             fonts
@@ -80,9 +82,10 @@ pub fn setup_japanese_fonts(ctx: &egui::Context) -> bool {
     let mut serif_loaded = false;
     for path in &serif_candidates {
         if let Ok(font_data) = fs::read(path) {
-            fonts
-                .font_data
-                .insert("japanese_serif".to_owned(), FontData::from_owned(font_data));
+            fonts.font_data.insert(
+                "japanese_serif".to_owned(),
+                Arc::new(FontData::from_owned(font_data)),
+            );
             fonts.families.insert(
                 FontFamily::Name("serif".into()),
                 vec!["japanese_serif".to_owned(), "japanese_font".to_owned()],

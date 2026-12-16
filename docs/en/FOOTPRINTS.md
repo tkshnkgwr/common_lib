@@ -15,11 +15,15 @@ Performance metrics, memory footprint, binary size impact, and algorithmic compl
 - **Text Diff Engine**:
   - During `compute_diff` execution for $N$ lines (old text) and $M$ lines (new text), a DP table of size $(N+1) \times (M+1)$ `usize` entries is allocated on the heap.
   - Example: A 100 line vs 100 line diff temporarily consumes ~81 KB of memory.
+- **Auto-Update Engine (`auto_update` feature)**:
+  - Asset downloading and SHA-256 hashing are performed via fixed-buffer streaming, avoiding loading entire release archives into memory.
+  - Update logging (`append_log`) rotates at 256 KiB by default (`DEFAULT_MAX_LOG_BYTES`) to bound disk usage.
 
 ### Binary Size Impact
 - Compiled as an `rlib`.
 - Dependency on `serde` adds minimal size overhead (a few dozen KB) as only needed features are linked.
 - Dependency on `windows` crate links only essential Win32 APIs (`CreateMutexW`, `CloseHandle`), incurring zero unnecessary size overhead.
+- `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, and `auto_update` (`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`, `regex`, `winreg`) are isolated behind opt-in feature flags, adding zero binary size overhead to default CLI builds.
 
 ---
 

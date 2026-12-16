@@ -1,7 +1,11 @@
 //! # crypto
 //!
-//! 定型文データ（JSON等）の暗号化および復号を行うモジュール。
+//! 定型文データ（JSON等）の簡易暗号化（難読化）および復号を行うモジュール。
 //! 暗号化されたデータには接頭辞 `ENC1:` が付与され、平文と暗号化データの判別が可能です。
+//!
+//! > **セキュリティ上の注意**: 本モジュールは外部依存なしの軽量な難読化を目的としており、
+//! > 暗号学的に安全なアルゴリズム（AES-GCM / ChaCha20-Poly1305 等）ではありません。
+//! > 高い機密性が求められる認証情報や秘密鍵の保護には使用しないでください。
 
 /// 暗号化データ識別用マジックヘッダー
 pub const MAGIC_HEADER: &str = "ENC1:";
@@ -20,8 +24,12 @@ pub fn encrypt_data(plain_text: &str, key_phrase: &str) -> String {
         return format!("{}{}", MAGIC_HEADER, "");
     }
 
-    let key_bytes = key_phrase.as_bytes();
-    let key_len = key_bytes.len().max(1);
+    let key_bytes: &[u8] = if key_phrase.is_empty() {
+        &[0u8]
+    } else {
+        key_phrase.as_bytes()
+    };
+    let key_len = key_bytes.len();
 
     // 擬似ストリーム暗号＋チェックサム代わりのハッシュ
     let mut key_stream_seed = 0u64;
@@ -69,8 +77,12 @@ pub fn decrypt_data(encrypted_text: &str, key_phrase: &str) -> Result<String, St
         return Err("暗号化データ長が不十分です".to_string());
     }
 
-    let key_bytes = key_phrase.as_bytes();
-    let key_len = key_bytes.len().max(1);
+    let key_bytes: &[u8] = if key_phrase.is_empty() {
+        &[0u8]
+    } else {
+        key_phrase.as_bytes()
+    };
+    let key_len = key_bytes.len();
 
     let mut key_stream_seed = 0u64;
     for &b in key_bytes {
@@ -221,5 +233,13 @@ mod tests {
         let encrypted = encrypt_data("", DEFAULT_SECRET_KEY);
         let decrypted = decrypt_data(&encrypted, DEFAULT_SECRET_KEY).unwrap();
         assert_eq!(decrypted, "");
+    }
+
+    #[test]
+    fn test_encrypt_decrypt_empty_key_no_panic() {
+        let original = "空キーでもパニックしないこと";
+        let encrypted = encrypt_data(original, "");
+        let decrypted = decrypt_data(&encrypted, "").expect("空キー復号成功");
+        assert_eq!(decrypted, original);
     }
 }

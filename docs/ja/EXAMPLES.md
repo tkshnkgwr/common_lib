@@ -341,3 +341,50 @@ fn main() {
     println!("復号成功: {}", decrypted);
 }
 ```
+
+---
+
+## 12. GitHub Releases 連携の脱皮型自己更新 (`auto_update`)
+
+`Cargo.toml` に `features = ["auto_update"]` を指定し、起動時の旧バイナリ清掃から、最新リリースの照会・SHA-256 検証付きダウンロード・インプレーススワップ＆再起動までを一貫して行う例です。
+
+```rust
+use common_lib::auto_update::{
+    UpdateCheckResult, UpdateConfig, UpdateManager, cleanup_old_binaries,
+    default_platform_asset_filter,
+};
+
+fn run_auto_update() -> common_lib::auto_update::Result<()> {
+    // 1. アプリ起動時に前回の *.old ファイルおよび一時ステージング残骸を清掃
+    let _removed = cleanup_old_binaries();
+
+    // 2. アップデート設定を構築（SHA-256 検証はデフォルトで必須）
+    let config = UpdateConfig::new("owner", "my-app", env!("CARGO_PKG_VERSION"), "my-app.exe")
+        .with_asset_filter(default_platform_asset_filter())
+        .with_pair_bin("my-app-cli.exe");
+
+    let manager = UpdateManager::new(config);
+
+    // 3. GitHub Releases を照会（force = false で TTL キャッシュを利用）
+    if let UpdateCheckResult::UpdateAvailable {
+        latest_release,
+        target_asset,
+        sha256_asset,
+        ..
+    } = manager.check(false)?
+    {
+        // 4. ストリーミングダウンロード・SHA-256 検証・ZIP 展開
+        let staging_dir = manager.download(
+            &latest_release,
+            &target_asset,
+            sha256_asset.as_ref(),
+            None,
+        )?;
+
+        // 5. 実行中バイナリを .old へリネームして新バイナリへ置換し、再起動
+        manager.apply_and_restart(&staging_dir)?;
+    }
+
+    Ok(())
+}
+```

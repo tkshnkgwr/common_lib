@@ -2,7 +2,7 @@
 
 **English** | [日本語版](../ja/DIAGRAM.md)
 
-Diagrams showing the module structure, single-instance execution sequence, and diff calculation data flow of `common_lib`.
+Diagrams showing the module structure, single-instance execution sequence, diff calculation data flow, and self-update (`auto_update`) sequence of `common_lib`.
 
 ---
 
@@ -13,29 +13,41 @@ graph TD
     subgraph common_lib
         direction TB
         lib["lib.rs (Root)"]
-        desktop["desktop.rs"]
-        text["text.rs"]
+        encoding["encoding.rs"]
+        fs["fs/ (path, icon, recent, archive)"]
+        diagnostics["diagnostics/ (panic_log)"]
+        crypto["crypto.rs"]
+        desktop["desktop/ (ime, window_state, shell, font, toast)"]
+        text["text/ (diff, ja_conv, migemo)"]
         error["error.rs"]
+        auto_update["auto_update/ (feature)"]
     end
 
+    lib -->|"Expose / Re-export"| encoding
+    lib -->|"Expose / Re-export"| fs
+    lib -->|"Expose / Re-export"| diagnostics
+    lib -->|"Expose / Re-export"| crypto
     lib -->|"Expose / Re-export"| desktop
     lib -->|"Expose / Re-export"| text
     lib -->|"Expose / Re-export"| error
+    lib -->|"Opt-in (auto_update)"| auto_update
     lib -->|"Numeric Addition"| add["add"]
 
-    desktop -->|"Single Instance Check"| check_single_instance["check_single_instance"]
-    desktop -->|"Guard Check"| acquire_single_instance["acquire_single_instance"]
-    desktop -->|"Resource Guard"| SingleInstanceGuard["SingleInstanceGuard (RAII Guard)"]
+    encoding -->|"Detect / Decode"| enc_api["detect_encoding / detect_line_ending / to_utf8_lossy"]
+    fs -->|"Path / Icon / MRU / ZIP"| fs_api["expand_env_vars / normalize_path / get_file_icon / RecentManager / archive"]
+    diagnostics -->|"Crash Logging"| diag_api["PanicLogConfig / install_panic_hook / record_fatal_error"]
+    crypto -->|"Obfuscate / Decrypt"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
-    text -->|"Count Occurrences"| count_occurrences["count_occurrences"]
-    text -->|"Text Diff Calculation"| compute_diff["compute_diff"]
-    text -->|"Format Byte Size"| format_bytes["format_bytes"]
-    text -->|"Suggest Tags"| suggest_tags["suggest_tags"]
+    desktop -->|"Single Instance / IME"| check_single_instance["check_single_instance / acquire_single_instance / ime"]
+    desktop -->|"Opt-in Extensions"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
 
-    suggest_tags -.->|"Depends on"| count_occurrences
+    text -->|"Text / Convert / Search"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 
-    error -->|"Custom Error"| Error["Error enum"]
-    error -->|"Result Type"| Result["Result type alias"]
+    error -->|"Custom Error"| Error["Error enum / Result alias"]
+
+    auto_update -->|"Facade"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus"]
+    auto_update -->|"Pipeline"| au_flow["check / download / swap / cleanup / log / mock"]
+    auto_update -->|"Dedicated Error"| MoultError["MoultError enum"]
 ```
 
 ---
@@ -96,4 +108,36 @@ graph TD
     removed --> merge
     
     merge --> out["Final Output"]
+```
+
+---
+
+## 4. Self-Update (`auto_update`) Sequence
+
+The end-to-end lifecycle using `UpdateManager`: GitHub Releases query, SHA-256 verification, in-place rename & swap, process restart, and cleanup on next launch.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Application
+    participant Mgr as UpdateManager
+    participant GH as GitHub Releases API
+    participant FS as Filesystem
+
+    App->>Mgr: cleanup_old_binaries() (at startup)
+    Mgr->>FS: Remove *.old binaries and staging remnants
+
+    App->>Mgr: check(force)
+    Mgr->>GH: Query latest release (ETag / TTL cache)
+    GH-->>Mgr: ReleaseInfo + AssetInfo + SHA256 asset
+    Mgr-->>App: UpdateCheckResult::UpdateAvailable
+
+    App->>Mgr: download(release, target_asset, sha256_asset, None)
+    Mgr->>GH: Fetch checksum & stream archive download
+    Mgr->>FS: Verify SHA-256 and extract ZIP to staging dir
+    Mgr-->>App: staging_dir (Status: ReadyToApply)
+
+    App->>Mgr: apply_and_restart(staging_dir)
+    Mgr->>FS: Rename running binary to *.old & copy new binary
+    Mgr->>App: Spawn updated process and exit current process
 ```

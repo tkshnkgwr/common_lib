@@ -1,11 +1,11 @@
 ---
 name: git-commit
 description: >-
-  Use this skill when the boss (user) explicitly instructs to commit or push changes to Git in the common_lib project.
-  Guides commit preparation, Japanese message formatting, and safe git execution.
+  common_libプロジェクトでボスから明示的にGitコミット・タグ付け・Pushの指示があった際に使用するスキル。
+  事前確認、日本語コミットメッセージ規約、安全なGit実行手順をガイドする。
 ---
 
-# Safe Git Commit & Push Workflow
+# 安全な Git コミット・Push ワークフロー
 
 本スキルは、ボスから明示的に「コミットして」「Pushして」と指示された際にのみ発火し、安全かつ規約に沿って Git コミット・Push を行うための手順書です。
 
@@ -20,7 +20,7 @@ description: >-
 
 1. **変更ファイルの確認**: `git status` で意図しないファイル（一時ファイルや不要なログ等）が含まれていないか確認。
 2. **差分の確認**: `git diff` で変更内容が過不足なく安全であることを確認。
-3. **コード検証**: ソースコードに変更がある場合、`rust-verification` スキルに沿ってテスト・フォーマット・リントが通過しているか確認。
+3. **コード検証**: ソースコード（`*.rs`）に変更がある場合、`rust-verification` スキルに沿ってテスト・フォーマット・Clippyが通過しているか確認。
 
 ## 2. コミットメッセージ規約
 
@@ -33,7 +33,7 @@ description: >-
 ```
 
 ### プレフィックス一覧
-- `feat:` 新機能・新オプションの追加
+- `feat:` 新機能・新モジュール・新Featureの追加
 - `fix:` バグ修正
 - `docs:` ドキュメントのみの変更
 - `refactor:` リファクタリング（機能変更なし）
@@ -41,9 +41,9 @@ description: >-
 - `chore:` ビルド構成、CI、雑務
 
 ### 記入例
-- `feat: オプション設定処理を追加`
-- `fix: 境界値処理時のバグを修正`
-- `docs: 仕様書の更新`
+- `feat: auto_updateモジュールにZIP展開とSHA-256検証機能を追加`
+- `docs: ARCHITECTURE.mdおよびSPEC.mdの日英同期を更新`
+- `fix: encodingモジュールのShift_JIS判定における境界値バグを修正`
 
 ## 3. コミット & Push 手順
 
@@ -56,4 +56,16 @@ git commit -m "<prefix>: <要約>"
 
 # 3. ボスから Push の指示もある場合のみ Push 実行
 git push
+```
+
+## 4. バージョン更新（リリース）時のタグ付け規約
+
+`Cargo.toml` のバージョン更新を伴うコミット、またはボスから「タグも付けて」「バージョン上げてPushして」等の指示があった場合は、以下の手順で注釈付きタグを作成してリモートへ同時Pushします。
+
+```powershell
+# 1. 注釈付きタグの作成（CHANGELOG等の要約を付与）
+git tag -a v<Version> -m "Release v<Version>: <主な変更要約>"
+
+# 2. コミットとタグを同時にPush
+git push origin <ブランチ名> --tags
 ```

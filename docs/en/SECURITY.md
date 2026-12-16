@@ -37,3 +37,15 @@ The single-instance checks (`check_single_instance` and `desktop::acquire_single
 2. **Access Control (Security Descriptor)**:
    - `CreateMutexW` in this library is initialized with default security descriptors (`None`). In multi-user environments (e.g., Terminal Services/Remote Desktop), this Mutex name is local to the user session by default.
    - If you want a system-wide single instance across all users, you would need to prefix the Mutex name with `"Global\\"` (e.g., `"Global\\my_unique_mutex"`), but this requires appropriate permissions. By default, names without a prefix are session-local (`"Local\\"` namespace).
+
+### Self-Update Engine (`auto_update` feature)
+
+Because the `auto_update` module downloads and replaces executables from external endpoints (such as GitHub Releases), the following safeguards are built in by default:
+
+1. **Mandatory SHA-256 Integrity Verification (`require_checksum = true`)**:
+   - By default, fetching and matching a SHA-256 checksum asset (`SHA256SUMS` / `.sha256`) is mandatory. Missing checksums, fetch failures, or hash mismatches abort with `MoultError::ChecksumMissing` / `MoultError::ChecksumMismatch` before any ZIP extraction occurs.
+   - On partial download failures or user cancellation, an internal RAII guard removes unverified temporary archives automatically.
+2. **OS-Native TLS Verification & System Proxy Support**:
+   - The HTTP client (`ureq`) uses `platform-verifier` and `win-system-proxy` to verify TLS certificates against the OS native certificate store.
+3. **Write Permission Checks & Rollback**:
+   - Write-protected installation directories (such as `Program Files`) can be detected via `check_install_dir_writable` (`MoultError::PermissionDenied`). If copying a new binary fails during `swap_single_binary`, the engine attempts to roll back by renaming the `.old` binary back to its original path.

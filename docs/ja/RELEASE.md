@@ -12,10 +12,11 @@
 
 1. **品質検証コマンドの合格**:
    ```bash
-   cargo test
-   cargo clippy --all-targets -- -D warnings
+   cargo test --all-features --all-targets
+   cargo test --all-features --doc
+   cargo clippy --all-features --all-targets -- -D warnings
    cargo fmt --check
-   cargo doc --no-deps --document-private-items
+   cargo doc --all-features --no-deps --document-private-items
    ```
 2. **ドキュメントの更新確認**:
    - `docs/ja/CHANGELOG.md` および `docs/en/CHANGELOG.md` にリリース内容が追記されていること。
@@ -44,7 +45,7 @@
 
 1. **リリースビルドの確認**:
    ```bash
-   cargo build --release
+   cargo build --release --all-features
    ```
 2. **Git コミットおよびタグ作成**:
    ```bash

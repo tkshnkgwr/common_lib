@@ -4,6 +4,41 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0] - 2026-12-16
+
+### Added
+- **Self-Update & In-Place Swap Module (`auto_update`, `auto_update` feature)**:
+  - GitHub Releases API querying with ETag/TTL caching, retries, prerelease channel, and skipped-version support.
+  - Cancellable streaming downloads with progress callbacks, mandatory-by-default SHA-256 verification, and ZIP extraction.
+  - Windows file-lock-safe `.old` in-place rename & swap, pair-binary synchronization, and process restart utilities.
+  - Startup cleanup for `*.old` binaries and temporary staging remnants, size-rotated logging, and `MockReleaseBuilder` test fixtures.
+  - Added opt-in dependencies (`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`) under the `auto_update` and `full` features.
+- **New Shared Utility Modules**:
+  - `fs::recent` (MRU & favorite file manager `RecentManager`), `fs::archive` (safe ZIP browsing & extraction with CP932 & ZIP-bomb guard, `archive` feature).
+  - `diagnostics::panic_log` (shared crash/panic log hook, fatal error recorder, and log rotation).
+  - `text::ja_conv` (full/half-width, kana, case conversion), `text::migemo` (Romaji-to-Japanese incremental search with built-in and SKK dictionary support, `migemo` feature).
+  - `desktop::ime` (Windows IME ON/OFF control), `desktop::window_state` (JSON window bounds persistence & multi-monitor safety guard, `window_state` feature), `desktop::shell_integration` (Windows Explorer context menu & SendTo integration, `windows_shell` feature).
+  - Added `Error::Serialization(String)` variant.
+- **Benchmarks & Quality Infrastructure**:
+  - Added `criterion` benchmarks (`benches/text_diff.rs`, `benches/encoding.rs`).
+  - Added `.gitattributes` to enforce LF line endings and updated `.github/workflows/ci.yml` and `release.yml` to verify `--all-features` and `cargo doc`.
+
+### Changed
+- Upgraded optional `egui` dependency from `0.29` to `0.38` (`Arc<FontData>` support in `FontDefinitions`).
+- Optimized `compute_diff` backtracking from `Vec::insert(0)` to `push` + `reverse`, and upgraded `format_bytes` precision to `f64`.
+
+### Fixed
+- Fixed an index-out-of-bounds panic in `crypto::encrypt_data` / `decrypt_data` when given an empty key phrase.
+- Fixed wrong civil-from-days constants in `auto_update::log::format_utc_timestamp` that caused boundary-date underflows.
+- Added path-traversal validation for download asset and staging names, 64-hex validation in `parse_checksum`, safer rollback cleanup in `swap.rs`, and `UpdateStatus::Failed` transition on `UpdateManager::apply` errors.
+- Fixed case-sensitivity bug in `text::count_occurrences` and missing regex escaping for non-romaji characters in `text::migemo`.
+- Aligned non-Windows `desktop::ime::set_ime_open_status` stub return value with RustDoc (`false`) and wrapped panic hook callbacks in `catch_unwind`.
+
+### Removed
+- Removed the legacy root `CHANGELOG.md` in favor of `docs/en/CHANGELOG.md` and `docs/ja/CHANGELOG.md`.
+
+---
+
 ## [0.4.0] - 2026-10-27
 
 ### Changed

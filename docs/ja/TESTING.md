@@ -13,11 +13,12 @@
 主要なテスト観点：
 
 - **文字コード・改行判定 (`encoding`)**: UTF-8/BOM/Shift_JIS/EUC-JP の自動判別、各種改行形式 (CRLF, LF, CR, Mixed, None) の検出、不正バイト列での安全なlossyデコード
-- **パス操作・アイコン (`fs`)**: `%USERPROFILE%`, `$HOME`, `~` の環境変数展開、存在しないパスや相対参照 (`.`, `..`) の論理正規化、各種拡張子・ファイル名・ディレクトリの絵文字アイコンマッピング
-- **二重起動防止 (`desktop`)**: Named Mutex作成と重複検出、ガードオブジェクトのライフサイクル (`Drop` による解放)
-- **デスクトップ拡張 (`desktop`)**: egui向けシステム日本語フォントの探索とContext登録 (`egui` feature)、トースト通知生成とWin32 `MessageBeep` 効果音再生 (`toast` feature)
-- **データ暗号化 (`crypto`)**: XOR + Base64による暗号化・復号のラウンドトリップ検証および不正入力耐性
-- **テキスト差分・文字列 (`text`)**: LCSアルゴリズムによる行追加、削除、変更なし、大文字小文字を区別しない出現数カウント、バイト可読化フォーマット (B, K, M, G)、タグ提案スコアリングと除外ロジック
+- **パス操作・アイコン・履歴・ZIP書庫 (`fs`)**: `%USERPROFILE%`, `$HOME`, `~` の環境変数展開、論理パス正規化、絵文字アイコンマッピング、`RecentManager` の追加・お気に入り・永続化、`fs::archive` の CP932 デコード・パストラバーサル防御・ラウンドトリップ展開 (`archive` feature)
+- **診断・パニックログ (`diagnostics`)**: UTC 時刻変換、構造化レポート生成、致命的エラー保存、ログローテーション
+- **二重起動防止・IME・デスクトップ拡張 (`desktop`)**: Named Mutex 重複検出・RAII ガード、IME 制御の非パニック確認、`WindowState` の JSON 永続化・画面外安全ガード (`window_state` feature)、`ShellAppConfig` 構築検証 (`windows_shell` feature)、egui 日本語フォント登録 (`egui` feature)、トースト通知＆効果音 (`toast` feature)
+- **データ難読化 (`crypto`)**: 暗号化・復号ラウンドトリップ、空文字・空キー耐性、不正キー検出
+- **テキスト差分・文字種変換・Migemo (`text`)**: LCS 差分計算、大文字小文字非区別カウント、バイト表記、タグ提案、`ja_conv` の全角/半角・かな変換、`MigemoEngine` のローマ字／促音／SKK辞書／記号エスケープ検証 (`migemo` feature)
+- **自動アップデート (`auto_update`, `auto_update` feature)**: パストラバーサル検証、SHA-256 チェックサム64桁16進検証、UTC タイムスタンプ境界日検証、および `MockReleaseBuilder` を用いたローカル結合テスト基盤
 
 ---
 
@@ -42,6 +43,19 @@ cargo test --all-features
 ```bash
 cargo test encoding::tests
 cargo test test_normalize_path
+```
+
+### ベンチマークテストの実行 (`criterion`)
+
+LCS 差分計算（`benches/text_diff.rs`）および文字コード自動判定（`benches/encoding.rs`）のパフォーマンス計測を実行できます。HTML レポートは `target/criterion/report/index.html` に生成されます。
+
+```bash
+# 全ベンチマークを実行
+cargo bench --bench text_diff --bench encoding
+
+# 個別に実行
+cargo bench --bench text_diff
+cargo bench --bench encoding
 ```
 
 ### 品質・コード検証コマンド

@@ -16,14 +16,15 @@ Make sure you have Rust (stable, 2024 edition or newer) installed.
 ### Pre-commit Validation Process
 Before submitting a pull request or committing changes, you must run the following validation pipeline locally and ensure all checks pass with zero errors and warnings:
 
-1. **Unit Tests**:
+1. **Unit Tests & Doc-tests**:
    ```bash
-   cargo test
+   cargo test --all-features --all-targets
+   cargo test --all-features --doc
    ```
 2. **Clippy (Linter)**:
    Ensure code conforms to Rust idiomatic styles and has no warnings:
    ```bash
-   cargo clippy --all-targets -- -D warnings
+   cargo clippy --all-features --all-targets -- -D warnings
    ```
 3. **Rustfmt (Formatter)**:
    Ensure code formatting conforms strictly to standard Rust guidelines:
@@ -32,7 +33,7 @@ Before submitting a pull request or committing changes, you must run the followi
    ```
 4. **Rustdoc Build**:
    ```bash
-   cargo doc --no-deps --document-private-items
+   cargo doc --all-features --no-deps --document-private-items
    ```
 
 ---
@@ -41,7 +42,7 @@ Before submitting a pull request or committing changes, you must run the followi
 
 - **Unit Testing**: If you add a new feature or modify core logic, you should add or expand unit tests.
 - **Documentation**: All public APIs (`pub fn`, `pub struct`, `pub enum`) must be documented with doc comments (`///`). If API specifications change, remember to update `docs/en/SPEC.md` and `docs/en/DIAGRAM.md` (and their Japanese counterparts in `docs/ja/`).
-- **Config & Workflow Protection**: Do not modify files under `.github/workflows/`, `.github/dependabot.yml`, or `.editorconfig` without explicit approval and recording the changes in `CHANGELOG.md`.
+- **Config & Workflow Protection**: Do not modify files under `.github/workflows/`, `.github/dependabot.yml`, or `.gitattributes` without explicit approval and recording the changes in `docs/en/CHANGELOG.md` and `docs/ja/CHANGELOG.md`.
 
 ---
 

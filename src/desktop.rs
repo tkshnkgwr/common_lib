@@ -8,12 +8,21 @@ use crate::Result;
 
 #[cfg(feature = "egui")]
 pub mod font;
-
+pub mod ime;
+#[cfg(feature = "windows_shell")]
+pub mod shell_integration;
 pub mod toast;
+#[cfg(feature = "window_state")]
+pub mod window_state;
 
 #[cfg(feature = "egui")]
 pub use font::setup_japanese_fonts;
+pub use ime::{get_ime_open_status, set_ime_open_status};
+#[cfg(feature = "windows_shell")]
+pub use shell_integration::{DEFAULT_TEXT_FILE_EXTENSIONS, ShellAppConfig, ShellIntegrationState};
 pub use toast::{SoundType, play_system_sound, show_toast};
+#[cfg(feature = "window_state")]
+pub use window_state::{RectBounds, WindowConstraints, WindowState, get_current_screen_bounds};
 
 /// 指定された名前の Named Mutex を用いてアプリの二重起動をチェックします。
 /// すでに別のインスタンスが起動している場合、[`crate::Error::AlreadyRunning`] を返します。
@@ -25,6 +34,7 @@ pub fn check_single_instance(mutex_name: &str, app_name: &str) -> Result<()> {
         use windows::Win32::System::Threading::CreateMutexW;
         use windows::core::HSTRING;
 
+        // SAFETY: Win32 `CreateMutexW` に有効な `HSTRING` を渡し、重複時は直ちに `CloseHandle` で解放する。
         unsafe {
             let name = HSTRING::from(mutex_name);
             let handle = CreateMutexW(None, false, &name)
@@ -69,6 +79,7 @@ pub struct SingleInstanceGuard {
 #[cfg(all(target_os = "windows", feature = "windows_desktop"))]
 impl Drop for SingleInstanceGuard {
     fn drop(&mut self) {
+        // SAFETY: `SingleInstanceGuard` 生成時に取得した有効な Mutex ハンドルを Drop 時に1度だけ解放する。
         unsafe {
             let _ = CloseHandle(self.handle);
         }
@@ -84,9 +95,10 @@ pub fn acquire_single_instance(mutex_name: &str) -> Option<SingleInstanceGuard> 
     use windows::core::HSTRING;
     let name = HSTRING::from(mutex_name);
 
+    // SAFETY: Win32 `CreateMutexW` に有効な `HSTRING` を渡し、無効ハンドル・重複起動時は解放して `None` を返す。
     unsafe {
         match CreateMutexW(None, true, &name) {
-            Ok(handle) => {
+            Ok(handle) if !handle.is_invalid() => {
                 if GetLastError() == ERROR_ALREADY_EXISTS {
                     let _ = CloseHandle(handle);
                     None
@@ -94,7 +106,7 @@ pub fn acquire_single_instance(mutex_name: &str) -> Option<SingleInstanceGuard> 
                     Some(SingleInstanceGuard { handle })
                 }
             }
-            Err(_) => None,
+            _ => None,
         }
     }
 }

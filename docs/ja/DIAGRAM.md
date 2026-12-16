@@ -2,7 +2,7 @@
 
 [English](../en/DIAGRAM.md) | **日本語版**
 
-`common_lib` のモジュール構成、二重起動防止シーケンス、および差分計算のデータフローを示すダイアグラムです。
+`common_lib` のモジュール構成、二重起動防止シーケンス、差分計算のデータフロー、および脱皮型自己更新（`auto_update`）のシーケンスを示すダイアグラムです。
 
 ---
 
@@ -13,29 +13,41 @@ graph TD
     subgraph common_lib
         direction TB
         lib["lib.rs (ルート)"]
-        desktop["desktop.rs"]
-        text["text.rs"]
+        encoding["encoding.rs"]
+        fs["fs/ (path, icon, recent, archive)"]
+        diagnostics["diagnostics/ (panic_log)"]
+        crypto["crypto.rs"]
+        desktop["desktop/ (ime, window_state, shell, font, toast)"]
+        text["text/ (diff, ja_conv, migemo)"]
         error["error.rs"]
+        auto_update["auto_update/ (feature)"]
     end
 
+    lib -->|"モジュール公開 / 再エクスポート"| encoding
+    lib -->|"モジュール公開 / 再エクスポート"| fs
+    lib -->|"モジュール公開 / 再エクスポート"| diagnostics
+    lib -->|"モジュール公開 / 再エクスポート"| crypto
     lib -->|"モジュール公開 / 再エクスポート"| desktop
     lib -->|"モジュール公開 / 再エクスポート"| text
     lib -->|"モジュール公開 / 再エクスポート"| error
+    lib -->|"オプトイン公開 (auto_update)"| auto_update
     lib -->|"数値加算"| add["add"]
 
-    desktop -->|"二重起動チェック"| check_single_instance["check_single_instance"]
-    desktop -->|"ガード方式チェック"| acquire_single_instance["acquire_single_instance"]
-    desktop -->|"リソース管理ガード"| SingleInstanceGuard["SingleInstanceGuard (RAII Guard)"]
+    encoding -->|"自動判定・変換"| enc_api["detect_encoding / detect_line_ending / to_utf8_lossy"]
+    fs -->|"パス・アイコン・履歴・ZIP"| fs_api["expand_env_vars / normalize_path / get_file_icon / RecentManager / archive"]
+    diagnostics -->|"クラッシュログ"| diag_api["PanicLogConfig / install_panic_hook / record_fatal_error"]
+    crypto -->|"難読化・復号"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
-    text -->|"単語出現数カウント"| count_occurrences["count_occurrences"]
-    text -->|"簡易差分計算"| compute_diff["compute_diff"]
-    text -->|"可読化フォーマット"| format_bytes["format_bytes"]
-    text -->|"提案タグ抽出"| suggest_tags["suggest_tags"]
+    desktop -->|"二重起動・IME"| check_single_instance["check_single_instance / acquire_single_instance / ime"]
+    desktop -->|"オプトイン拡張"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
 
-    suggest_tags -.->|"依存 (単語カウント)"| count_occurrences
+    text -->|"テキスト処理・変換・検索"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 
-    error -->|"独自エラー"| Error["Error enum"]
-    error -->|"Result型"| Result["Result type alias"]
+    error -->|"独自エラー"| Error["Error enum / Result alias"]
+
+    auto_update -->|"統合管理"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus"]
+    auto_update -->|"照会・検証・スワップ"| au_flow["check / download / swap / cleanup / log / mock"]
+    auto_update -->|"専用エラー"| MoultError["MoultError enum"]
 ```
 
 ---
@@ -96,4 +108,36 @@ graph TD
     removed --> merge
     
     merge --> out["最終出力"]
+```
+
+---
+
+## 4. 脱皮型自己更新 (`auto_update`) シーケンス
+
+`UpdateManager` を用いた GitHub Releases 照会から SHA-256 検証、インプレース・リネーム＆スワップ、再起動、および次回起動時のクリーンアップまでの流れです。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as アプリケーション
+    participant Mgr as UpdateManager
+    participant GH as GitHub Releases API
+    participant FS as ファイルシステム
+
+    App->>Mgr: cleanup_old_binaries() (起動時)
+    Mgr->>FS: *.old および一時ステージング残骸を削除
+
+    App->>Mgr: check(force)
+    Mgr->>GH: 最新リリース照会 (ETag / TTL キャッシュ対応)
+    GH-->>Mgr: ReleaseInfo + AssetInfo + SHA256 アセット
+    Mgr-->>App: UpdateCheckResult::UpdateAvailable
+
+    App->>Mgr: download(release, target_asset, sha256_asset, None)
+    Mgr->>GH: チェックサム取得 & アーカイブをストリーミングDL
+    Mgr->>FS: SHA-256 検証成功後に一時ディレクトリへ ZIP 展開
+    Mgr-->>App: staging_dir (Status: ReadyToApply)
+
+    App->>Mgr: apply_and_restart(staging_dir)
+    Mgr->>FS: 実行中バイナリを *.old へリネーム & 新バイナリを配置
+    Mgr->>App: 新プロセスを起動し現プロセスを終了
 ```

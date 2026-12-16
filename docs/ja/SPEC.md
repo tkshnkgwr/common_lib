@@ -2,7 +2,7 @@
 
 [English](../en/SPEC.md) | **日本語版**
 
-`common_lib` は、自作アプリ群（全16ツール）で共有されるRust製コア基盤ライブラリです。文字コード・改行自動判定、テキスト差分計算、環境変数展開・パス正規化、暗号化、ファイル絵文字アイコン判定などの共通コア機能と、オプトインで利用可能なGUI/デスクトップ機能（egui 日本語フォント設定、Windows トースト通知・効果音、二重起動防止）を提供します。
+`common_lib` は、自作アプリ群（全16ツール）で共有されるRust製コア基盤ライブラリです。文字コード・改行自動判定、テキスト差分計算、環境変数展開・パス正規化、暗号化、ファイル絵文字アイコン判定などの共通コア機能と、オプトインで利用可能な拡張機能（egui 日本語フォント設定、Windows トースト通知・効果音、二重起動防止、GitHub Releases 連携の脱皮型自己更新）を提供します。
 
 ---
 
@@ -18,20 +18,33 @@
 ### 依存クレート (Dependencies)
 - `encoding_rs = "0.8"` (文字コード判定・デコード用コア依存)
 - `serde = { version = "1.0", features = ["derive"] }` (差分計算結果やEnumのシリアライズ用)
-- `egui = { version = "0.29", optional = true }` (GUI日本語フォント設定用オプトイン)
+- `egui = { version = "0.38", optional = true }` (GUI日本語フォント設定用オプトイン)
 - `notify-rust = { version = "4", optional = true }` (Windowsトースト通知用オプトイン)
+- `regex = { version = "1.11", optional = true }` (`migemo` 正規表現検索クエリ構築用オプトイン)
+- `ureq = { version = "3.6", features = ["json", "platform-verifier", "win-system-proxy"], optional = true }` (`auto_update` HTTP/TLS通信用オプトイン)
+- `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` (`archive` / `auto_update` ZIP展開用オプトイン)
+- `sha2 = { version = "0.11", optional = true }` (`auto_update` SHA-256 チェックサム検証用オプトイン)
+- `semver = { version = "1.0", optional = true }` (`auto_update` バージョン比較用オプトイン)
+- `serde_json = { version = "1.0", optional = true }` (`window_state` / `auto_update` JSON解析・永続化用オプトイン)
+- `thiserror = { version = "2", optional = true }` (`auto_update` エラー型定義用オプトイン)
 - `[target.'cfg(target_os = "windows")'.dependencies]`
   - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }`
+  - `winreg = { version = "0.56", optional = true }` (`windows_shell` レジストリ操作用オプトイン)
 
 ### フィーチャー構成 (Features)
 
-| フィーチャー      | デフォルト | 依存クレート  | 主な役割・提供機能                                          |
-| :---------------- | :--------- | :------------ | :---------------------------------------------------------- |
-| `default`         | 有効       | なし (コア)   | `encoding`, `fs`, `crypto`, `text`, 基本 `desktop`          |
-| `windows_desktop` | 無効       | なし (Win32)  | RAII ガード方式の二重起動防止 (`acquire_single_instance`)  |
-| `egui`            | 無効       | `egui`        | egui 向け日本語フォント自動探索＆登録 (`setup_japanese_fonts`)|
-| `toast`           | 無効       | `notify-rust` | Windows デスクトップトースト通知 (`show_toast`)             |
-| `full`            | 無効       | すべて        | 上記すべてのオプトイン機能を一括有効化                      |
+| フィーチャー      | デフォルト | 依存クレート                                               | 主な役割・提供機能                                                               |
+| :---------------- | :--------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| `default`         | 有効       | なし (コア)                                                | `encoding`, `fs` (基本+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), 基本 `desktop` (+`ime`) |
+| `windows_desktop` | 無効       | なし (Win32)                                               | RAII ガード方式の二重起動防止 (`acquire_single_instance`)                        |
+| `egui`            | 無効       | `egui`                                                     | egui 向け日本語フォント自動探索＆登録 (`setup_japanese_fonts`)                   |
+| `toast`           | 無効       | `notify-rust`                                              | Windows デスクトップトースト通知 (`show_toast`)                                  |
+| `window_state`    | 無効       | `serde_json`                                               | ウィンドウ位置・サイズ永続化＆マルチモニタ画面外脱出防止ガード (`WindowState`)   |
+| `windows_shell`   | 無効       | `winreg`                                                   | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                 |
+| `archive`         | 無効       | `zip`                                                      | CP932対応・ZIPボム対策付き安全 ZIP 書庫一覧取得＆展開 (`fs::archive`)            |
+| `migemo`          | 無効       | `regex`                                                    | ローマ字日本語インクリメンタル検索正規表現ビルダー (`MigemoEngine`)              |
+| `auto_update`     | 無効       | `ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror` | GitHub Releases 照会・SHA-256検証・インプレース自己更新 (`auto_update`)          |
+| `full`            | 無効       | すべて                                                     | 上記すべてのオプトイン機能を一括有効化                                           |
 
 ---
 
@@ -161,9 +174,55 @@ pub enum Error {
     Toast(String),
     /// 入出力・ファイル操作に関するエラー
     Io(String),
+    /// シリアライズ／デシリアライズに関するエラー
+    Serialization(String),
 }
 ```
 
 - `std::error::Error`, `std::fmt::Display`, および `From<std::io::Error>` を実装。
 - `Result<T>` は `std::result::Result<T, Error>` のエイリアス。
+
+---
+
+### 2.7 自動アップデートモジュール (`auto_update`, `auto_update` feature)
+
+GitHub Releases 連携の脱皮型自己更新＆Windows インプレース・スワップエンジンを提供します。
+
+#### 2.7.1 高レベルファサード (`UpdateManager` / `UpdateStatus`)
+- **`UpdateManager::new(config: UpdateConfig) -> Self`**: 設定を保持し、`UpdateStatus::Idle` で初期化します。
+- **`check(&self, force: bool) -> auto_update::Result<UpdateCheckResult>`**: GitHub Releases を照会し、ステータスを `Checking` ➔ `UpToDate` / `UpdateAvailable` / `Failed` へ遷移させます。
+- **`download(&self, release, target_asset, sha256_asset, staging_parent) -> auto_update::Result<PathBuf>`**: ストリーミングダウンロード・SHA-256 検証・ZIP 展開を実行し、`Downloading` ➔ `ReadyToApply` へ遷移させます。`cancel_download()` による中断に対応します。
+- **`apply(&self, staging_dir: &Path) -> auto_update::Result<()>`**: 実行中バイナリを `.old` へリネームして新バイナリを配置します（ペアバイナリ設定時は同時同期）。
+- **`apply_and_restart(&self, staging_dir: &Path)` / `apply_and_restart_with_args(&self, staging_dir: &Path, args: &[OsString])`**: スワップ適用後、新プロセスを起動して自プロセスを終了します。
+- **`update_runtime_options(...)` / `status()` / `status_handle()`**: 実行時の設定オーバーライド（キャッシュTTL・プレリリース・スキップバージョン）および UI スレッド向けの状態監視ハンドルを提供します。
+
+#### 2.7.2 設定ビルダー (`UpdateConfig`)
+- **`UpdateConfig::new(repo_owner, repo_name, current_version, target_bin_name)`**: 既定値（`cache_ttl_secs = 86400`, `require_checksum = true`, `include_prerelease = false`, `max_retries = 2`）で設定を生成します。
+- ビルダーメソッド: `with_pair_bin`, `with_asset_filter`, `with_cache_dir`, `with_cache_ttl_secs`, `with_require_checksum`, `with_api_base_url`, `with_include_prerelease`, `with_skipped_version`, `with_max_retries`, `with_log_path`。
+- **`default_platform_asset_filter() -> String`**: 実行環境の OS・アーキテクチャから標準フィルタ（例: `"windows-x86_64"`）を生成します。
+
+#### 2.7.3 低レベル API・補助機能
+- **照会 (`check`)**: `check_for_update`, `fetch_latest_release_from_github`, `ReleaseInfo`, `AssetInfo`, `UpdateCheckResult`。ETag / TTL キャッシュおよび一時的通信エラーのリトライに対応。
+- **ダウンロード・検証 (`download`)**: `download_and_extract`, `download_and_extract_cancellable`, `extract_zip`, `parse_checksum`, `fetch_checksum_content`, `ProgressCallback`。
+- **スワップ・再起動 (`swap`)**: `swap_in_place`, `swap_single_binary`, `swap_explicit`, `find_binary_in_extracted`, `is_dir_writable`, `check_install_dir_writable`, `spawn_new_process`, `spawn_new_process_with_args`, `restart_process`, `restart_process_with_args`。
+- **クリーンアップ (`cleanup`)**: `cleanup_old_binaries`, `cleanup_old_binaries_with_log`, `cleanup_old_files_in_dir`, `cleanup_old_files_in_dir_with_retry`, `cleanup_staging_dir`, `cleanup_staging_dir_at`。
+- **ログ (`log`)**: `append_log`, `append_log_with_limit`, `LogLevel`, `DEFAULT_MAX_LOG_BYTES` (256 KiB ローテーション)。
+- **モック (`mock`)**: `MockReleaseBuilder`（テスト用の ZIP・SHA256SUMS・ローカルモック生成）。
+
+#### 2.7.4 専用エラー型 (`MoultError`)
+- `Network`, `Http`, `Json`, `Io`, `Zip`, `ChecksumMismatch`, `ChecksumMissing`, `VersionParse`, `AssetNotFound`, `SwapFailed`, `AlreadyLatest`, `InvalidConfig`, `Cancelled`, `PermissionDenied` の14バリアントを提供し、`auto_update::Result<T>` としてエイリアスされています。
+
+---
+
+### 2.8 その他の拡張サブモジュール仕様
+
+- **最近使ったファイル管理 (`fs::recent`, default)**: `RecentManager` により MRU 履歴の追加・重複排除・上限トリミング・お気に入りトグル・保存／読込を提供。
+- **安全 ZIP 書庫閲覧・展開 (`fs::archive`, `archive` feature)**: `list_zip_entries`, `read_zip_entry_bytes`, `sanitize_archive_entry_name`, `ArchiveLimits` により、CP932 ファイル名デコード・パストラバーサル防御・展開サイズ上限ガード付きの安全な書庫操作を提供。
+- **診断・クラッシュログ (`diagnostics::panic_log`, default)**: `PanicLogConfig`, `install_panic_hook`, `install_panic_hook_with_callbacks`, `record_fatal_error`, `format_utc_datetime_from_secs` により、パニック／致命的エラーの自動ログ保存と世代ローテーションを提供。
+- **日本語文字種変換 (`text::ja_conv`, default)**: `convert_text`, `ConversionType` により全角/半角英数・カナ・ひらがな/カタカナ・大文字/小文字の相互変換を提供。
+- **Migemo インクリメンタル検索 (`text::migemo`, `migemo` feature)**: `MigemoEngine` により内蔵辞書および SKK 辞書を用いたローマ字 ➔ 日本語正規表現ビルダー（記号エスケープ対応）を提供。
+- **Windows IME 制御 (`desktop::ime`, default)**: `get_ime_open_status`, `set_ime_open_status` により自プロセスフォアグラウンドウィンドウの IME ON/OFF 状態を取得・制御（非 Windows 環境では安全なスタブを返却）。
+- **ウィンドウ状態永続化 (`desktop::window_state`, `window_state` feature)**: `WindowState`, `WindowConstraints`, `RectBounds` により JSON 永続化とマルチモニタ画面外脱出防止ガードを提供。
+- **Windows シェル連携 (`desktop::shell_integration`, `windows_shell` feature)**: `ShellAppConfig` によりエクスプローラ右クリックメニューおよび SendTo ショートカットの登録・解除を提供。
+
 

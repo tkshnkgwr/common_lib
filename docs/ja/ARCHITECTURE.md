@@ -28,12 +28,21 @@
     - 文字コード（UTF-8, Shift_JIS, EUC-JP）の高速・安全な判別およびデコードに利用しています。
   - `serde = { version = "1.0", features = ["derive"] }`
     - 差分計算結果やEnum定義のシリアライズ・デシリアライズ処理に利用しています。
-  - `egui = { version = "0.29", optional = true }`
+  - `egui = { version = "0.38", optional = true }`
     - `egui` feature 有効時に、システム日本語フォントの自動登録処理に利用します。
   - `notify-rust = { version = "4", optional = true }`
     - `toast` feature 有効時に、Windows デスクトップトースト通知の発行に利用します。
-  - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }`
-    - Windows環境用のターゲット依存関係です。Win32 APIを介して Named Mutex や `MessageBeep` を制御するために使用しています。
+  - `regex = { version = "1.11", optional = true }`
+    - `migemo` feature 有効時に、ローマ字日本語インクリメンタル検索の正規表現構築に利用します。
+  - `ureq = { version = "3.6", features = ["json", "platform-verifier", "win-system-proxy"], optional = true }` / `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` / `sha2 = { version = "0.11", optional = true }` / `semver = { version = "1.0", optional = true }` / `serde_json = { version = "1.0", optional = true }` / `thiserror = { version = "2", optional = true }`
+    - `auto_update`（および `zip` は `archive`、`serde_json` は `window_state`）feature 有効時に、GitHub Releases API 照会、ダウンロード、SHA-256 検証、安全な ZIP 展開、セマンティックバージョン比較、JSON 永続化、および専用エラー型 (`MoultError`) に利用します。
+  - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }` / `winreg = { version = "0.56", optional = true }`
+    - Windows 環境用のターゲット依存関係です。Win32 API を介した Named Mutex・`MessageBeep`・IME 制御、および `windows_shell` feature 時のレジストリ操作に使用しています。
+- **開発依存 (Dev-Dependencies)**:
+  - `tempfile = "3.14"`
+    - テスト用の一時ディレクトリ・ファイル生成（`auto_update` のスワップ／クリーンアップ検証等）に利用しています。
+  - `criterion = { version = "0.5", features = ["html_reports"] }`
+    - `compute_diff`（`benches/text_diff.rs`）および `detect_encoding`（`benches/encoding.rs`）のパフォーマンスベンチマーク計測・HTML レポート生成に利用しています。
 
 ---
 
@@ -48,7 +57,11 @@ common_lib/
 │   └── skills/             # エージェント用スキル定義
 ├── .github/
 │   └── workflows/
-│       └── ci.yml          # CI/CD自動化定義
+│       ├── ci.yml          # CI/CD自動化定義
+│       └── release.yml     # ドラフトリリース自動化定義
+├── benches/                # Criterion パフォーマンスベンチマーク
+│   ├── encoding.rs         # 文字コード自動判定ベンチマーク
+│   └── text_diff.rs        # LCS 差分計算ベンチマーク
 ├── docs/                   # 技術・設計・仕様関連のドキュメント (多言語対応)
 │   ├── en/                 # 英語版ドキュメント
 │   └── ja/                 # 日本語版ドキュメント
@@ -65,29 +78,55 @@ common_lib/
 │       ├── TESTING.md      # テスト方針・実行ガイド
 │       └── TODO.md         # 開発ロードマップ・Todo管理
 ├── src/                    # ソースコード
+│   ├── auto_update/        # 脱皮型自己更新＆インプレース・スワップエンジン (auto_update feature)
+│   │   ├── check.rs        # GitHub Releases API 照会・ETag/TTLキャッシュ・SemVer比較
+│   │   ├── cleanup.rs      # 起動時の *.old 旧バイナリ・ステージング残骸クリーンアップ
+│   │   ├── config.rs       # UpdateConfig ビルダーおよびプラットフォームフィルタ定義
+│   │   ├── download.rs     # ストリーミングダウンロード・SHA-256検証・ZIP展開
+│   │   ├── error.rs        # 専用エラー型 (MoultError) 定義
+│   │   ├── log.rs          # UTC タイムスタンプ・サイズローテーション付きログ出力
+│   │   ├── mock.rs         # テスト用ローカルモックリリース生成ビルダー
+│   │   ├── mod.rs          # UpdateManager / UpdateStatus 統合ファサード・再エクスポート
+│   │   └── swap.rs         # Windows インプレース・リネーム＆スワップ、ペアバイナリ同期、再起動
 │   ├── crypto.rs           # 簡易データ暗号化・復号
 │   ├── desktop.rs          # 二重起動防止およびデスクトップ機能集約
 │   ├── desktop/
-│   │   ├── font.rs         # egui 日本語フォント自動探索＆登録 (オプトイン)
-│   │   └── toast.rs        # Windows トースト通知＆効果音 (オプトイン)
-│   ├── encoding.rs         # 文字コード・改行コード自動判定＆安全デコード
-│   ├── error.rs            # 共通エラー・結果型定義
+│   │   ├── font.rs              # egui 日本語フォント自動探索＆登録 (egui feature)
+│   │   ├── ime.rs               # Windows IME ON/OFF 状態取得・制御
+│   │   ├── shell_integration.rs # Windows 右クリックメニュー＆SendTo 連携 (windows_shell feature)
+│   │   ├── toast.rs             # Windows トースト通知＆効果音 (toast feature)
+│   │   └── window_state.rs      # ウィンドウ状態永続化＆画面外脱出防止 (window_state feature)
+│   ├── diagnostics/
+│   │   ├── mod.rs               # diagnostics モジュール定義・再エクスポート
+│   │   └── panic_log.rs         # パニック・致命的エラーログ自動保存＆ローテーション
+│   ├── encoding.rs              # 文字コード・改行コード自動判定＆安全デコード
+│   ├── error.rs                 # 共通エラー・結果型定義
 │   ├── fs/
-│   │   ├── icon.rs         # ファイル・ディレクトリ絵文字アイコンマッピング
-│   │   ├── mod.rs          # fs モジュール定義・再エクスポート
-│   │   └── path.rs         # 環境変数展開・論理パス正規化
-│   ├── lib.rs              # クレートの玄関口（APIの再エクスポート）
-│   └── text.rs             # プラットフォーム非依存のテキスト処理
-├── Cargo.toml              # パッケージ設定ファイル
-├── README.md               # 英語版プロジェクト概要
-├── README_JA.md            # 日本語版プロジェクト概要
-└── RULES.md                # 共通絶対開発ルール
+│   │   ├── archive.rs           # 安全な ZIP 書庫一覧取得・展開 (archive feature)
+│   │   ├── icon.rs              # ファイル・ディレクトリ絵文字アイコンマッピング
+│   │   ├── mod.rs               # fs モジュール定義・再エクスポート
+│   │   ├── path.rs              # 環境変数展開・論理パス正規化
+│   │   └── recent.rs            # 最近使ったファイル (MRU)・お気に入り管理
+│   ├── lib.rs                   # クレートの玄関口（APIの再エクスポート）
+│   ├── text.rs                  # プラットフォーム非依存のテキスト処理
+│   └── text/
+│       ├── dict/                # Migemo 内蔵辞書データ
+│       ├── ja_conv.rs           # 全角/半角・かな/カナ・大文字/小文字変換
+│       └── migemo.rs            # ローマ字日本語インクリメンタル検索 (migemo feature)
+├── .gitattributes               # 改行コード統一ルール (LF)
+├── CLAUDE.md                    # Claude 向け最優先ルール
+├── Cargo.toml                   # パッケージ設定ファイル
+├── GEMINI.md                    # Gemini 向け最優先ルール
+├── LICENSE                      # GPL-3.0-or-later ライセンス本文
+├── README.md                    # 英語版プロジェクト概要
+├── README_JA.md                 # 日本語版プロジェクト概要
+└── RULES.md                     # 共通絶対開発ルール
 ```
 
 ### 設計意図
 - **ドキュメントの多言語化と独立**: コードの修正に伴うドキュメント保守を容易にし、`docs/en/` および `docs/ja/` 配下に完全同期された構造を配置しています。
 - **モジュールの粗結合化**: OS依存の強い `desktop` ドメインと、ピュアなRustで動作する `encoding`, `fs`, `crypto`, `text` ドメインを分離し、両者が直接密結合しない設計としています。
-- **フィーチャーフラグによる軽量性担保**: CLIツールが不要な重いGUI依存を読み込まないよう、`egui` や `notify-rust` をオプトイン化しています。
+- **フィーチャーフラグによる軽量性担保**: CLIツールが不要な重いGUI・HTTP・ZIP依存を読み込まないよう、`egui`、`notify-rust`、および `auto_update` 依存群をオプトイン化しています。
 - **クロスプラットフォーム対応の分離**: プラットフォーム固有の実装があるモジュール（`desktop`）は、非Windows環境用にダミー定義と関数スタブを提供することで、他OSのコンパイルおよびテストを阻害しない工夫を行っています。
 
 ---
@@ -102,19 +141,23 @@ common_lib/
 graph TD
     Client[外部の利用アプリ] -->|APIインポート| Lib[lib.rs]
     Lib -->|再エクスポート| Encoding[encoding::detect_encoding / to_utf8_lossy]
-    Lib -->|再エクスポート| Fs[fs::expand_env_vars / get_file_icon]
-    Lib -->|再エクスポート| Desktop[desktop::check_single_instance / show_toast / setup_japanese_fonts]
-    Lib -->|再エクスポート| Crypto[crypto::encrypt_data / decrypt_data]
-    Lib -->|再エクスポート| Text[text::compute_diff / suggest_tags / etc.]
+    Lib -->|再エクスポート| Fs["fs::path / icon / recent / archive"]
+    Lib -->|再エクスポート| Desktop["desktop::single_instance / ime / window_state / shell / font / toast"]
+    Lib -->|再エクスポート| Diag["diagnostics::panic_log"]
+    Lib -->|再エクスポート| Crypto["crypto::encrypt_data / decrypt_data"]
+    Lib -->|再エクスポート| Text["text::compute_diff / ja_conv / migemo / etc."]
     Lib -->|再エクスポート| ErrorMod[error::Error / Result]
+    Lib -->|オプトイン公開| AutoUpdate[auto_update::UpdateManager / check / download / swap / cleanup]
 
     Desktop -.->|エラー返却| ErrorMod
     Encoding -.->|エラーフリー/Lossy変換| Lib
     Fs -.->|エラーフリー/論理正規化| Lib
     Crypto -.->|Result返却| ErrorMod
+    AutoUpdate -.->|専用エラー| MoultErr[auto_update::MoultError]
     
     style Lib fill:#f9f,stroke:#333,stroke-width:2px
     style ErrorMod fill:#bbf,stroke:#333,stroke-width:1px
+    style MoultErr fill:#bbf,stroke:#333,stroke-width:1px
 ```
 
 ### 4.2 二重起動防止のデータフロー (Named Mutex)

@@ -8,20 +8,29 @@
 
 [English](README.md) | **日本語版**
 
-`common_lib` は、自作アプリ群（全16ツール）で共有されるRust製コア基盤ライブラリです。クロスプラットフォームで動作する基本機能（文字コード・改行自動判定、テキスト差分、環境変数展開・パス正規化、暗号化、アイコン判定）と、オプトインで利用可能なGUI/デスクトップ機能（egui 日本語フォント設定、Windows トースト通知・効果音、二重起動防止）を提供します。
+`common_lib` は、自作アプリ群（全16ツール）で共有されるRust製コア基盤ライブラリです。クロスプラットフォームで動作する基本機能（文字コード・改行自動判定、テキスト差分、環境変数展開・パス正規化、暗号化、アイコン判定）と、オプトインで利用可能な拡張機能（egui 日本語フォント設定、Windows トースト通知・効果音、二重起動防止、GitHub Releases 連携の脱皮型自己更新）を提供します。
 
 ## 📦 主なモジュール構成
 
-| モジュール        | 有効化フィーチャー | 主な機能・提供API                                                    |
-| :---------------- | :----------------- | :------------------------------------------------------------------- |
-| `encoding`        | **default**        | 文字コード自動判定 (`detect_encoding`), 改行検出, UTF-8安全デコード  |
-| `fs::path`        | **default**        | 環境変数安全展開 (`expand_env_vars`), パス論理正規化 (`normalize_path`) |
-| `fs::icon`        | **default**        | 拡張子・ファイル名絵文字アイコンマッピング (`get_file_icon`, `get_icon`) |
-| `crypto`          | **default**        | 簡易データ暗号化・復号 (`encrypt_data`, `decrypt_data`)              |
-| `text`            | **default**        | テキスト差分計算 (`compute_diff`), バイト数フォーマット (`format_bytes`) |
-| `desktop`         | **default**        | Named Mutex によるアプリ二重起動防止 (`check_single_instance`)       |
-| `desktop::font`   | `egui` (オプトイン) | システム日本語フォント自動探索＆豆腐化防止 (`setup_japanese_fonts`)    |
-| `desktop::toast`  | `toast` (オプトイン)| Windows トースト通知 (`show_toast`), システム効果音 (`play_system_sound`) |
+| モジュール                   | 有効化フィーチャー           | 主な機能・提供API                                                                |
+| :--------------------------- | :--------------------------- | :------------------------------------------------------------------------------- |
+| `encoding`                   | **default**                  | 文字コード自動判定 (`detect_encoding`), 改行検出, UTF-8安全デコード              |
+| `fs::path`                   | **default**                  | 環境変数安全展開 (`expand_env_vars`), パス論理正規化 (`normalize_path`)          |
+| `fs::icon`                   | **default**                  | 拡張子・ファイル名絵文字アイコンマッピング (`get_file_icon`, `get_icon`)         |
+| `fs::recent`                 | **default**                  | 最近使ったファイル (MRU)・お気に入り履歴管理 (`RecentManager`)                   |
+| `fs::archive`                | `archive` (オプトイン)       | CP932対応・ZIPボム対策付き安全ZIP一覧取得＆展開 (`list_zip_entries`)             |
+| `diagnostics::panic_log`     | **default**                  | パニック・致命的エラーログ自動保存＆ローテーション (`install_panic_hook`)        |
+| `crypto`                     | **default**                  | 簡易データ暗号化・復号 (`encrypt_data`, `decrypt_data`)                          |
+| `text`                       | **default**                  | テキスト差分計算 (`compute_diff`), バイト数フォーマット (`format_bytes`)         |
+| `text::ja_conv`              | **default**                  | 全角/半角・かな/カナ・大文字/小文字変換 (`convert_text`, `ConversionType`)       |
+| `text::migemo`               | `migemo` (オプトイン)        | ローマ字日本語検索正規表現ビルダー (`MigemoEngine`)                              |
+| `desktop`                    | **default**                  | Named Mutex によるアプリ二重起動防止 (`check_single_instance`)                   |
+| `desktop::ime`               | **default**                  | Windows IME ON/OFF 状態取得・制御 (`get_ime_open_status`, `set_ime_open_status`) |
+| `desktop::window_state`      | `window_state` (オプトイン)  | ウィンドウ位置・サイズ永続化＆画面外脱出防止ガード (`WindowState`)               |
+| `desktop::shell_integration` | `windows_shell` (オプトイン) | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                 |
+| `desktop::font`              | `egui` (オプトイン)          | システム日本語フォント自動探索＆豆腐化防止 (`setup_japanese_fonts`)              |
+| `desktop::toast`             | `toast` (オプトイン)         | Windows トースト通知 (`show_toast`), システム効果音 (`play_system_sound`)        |
+| `auto_update`                | `auto_update` (オプトイン)   | GitHub Releases 照会・SHA-256検証・自己更新スワップ (`UpdateManager`)            |
 
 ## 🚀 利用方法
 
@@ -37,6 +46,24 @@ common_lib = { path = "../common_lib" }
 
 # トースト通知機能を利用する場合
 # common_lib = { path = "../common_lib", features = ["toast"] }
+
+# ウィンドウ状態永続化＆画面外脱出防止ガードを利用する場合
+# common_lib = { path = "../common_lib", features = ["window_state"] }
+
+# Windows 右クリックメニュー＆SendTo 連携を利用する場合
+# common_lib = { path = "../common_lib", features = ["windows_shell"] }
+
+# 安全な ZIP 書庫一覧取得・展開を利用する場合
+# common_lib = { path = "../common_lib", features = ["archive"] }
+
+# 日本語 Migemo インクリメンタル検索を利用する場合
+# common_lib = { path = "../common_lib", features = ["migemo"] }
+
+# GitHub Releases 連携の自己更新機能を利用する場合
+# common_lib = { path = "../common_lib", features = ["auto_update"] }
+
+# すべてのオプトイン機能を一括有効化する場合
+# common_lib = { path = "../common_lib", features = ["full"] }
 ```
 
 ### コード例
