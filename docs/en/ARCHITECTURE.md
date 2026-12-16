@@ -57,7 +57,7 @@ common_lib/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml          # CI/CD Automation
-│       └── release.yml     # Draft Release Automation
+│       └── release.yml     # Release Automation
 ├── benches/                # Criterion Performance Benchmarks
 │   ├── encoding.rs         # Encoding detection benchmark
 │   └── text_diff.rs        # LCS diff computation benchmark

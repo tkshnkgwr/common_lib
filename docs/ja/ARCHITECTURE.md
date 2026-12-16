@@ -58,7 +58,7 @@ common_lib/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml          # CI/CD自動化定義
-│       └── release.yml     # ドラフトリリース自動化定義
+│       └── release.yml     # リリース自動化定義
 ├── benches/                # Criterion パフォーマンスベンチマーク
 │   ├── encoding.rs         # 文字コード自動判定ベンチマーク
 │   └── text_diff.rs        # LCS 差分計算ベンチマーク

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Create Draft Release
+    name: Create Release
     runs-on: windows-latest
     defaults:
       run:
@@ -34,10 +34,14 @@ jobs:
       - name: Build release binary
         run: cargo build --release --all-features
 
-      - name: Create Draft Release
+      - name: Create Release
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          draft: true
+          tag_name: ${{ github.ref_name }}
+          name: "common_lib ${{ github.ref_name }}"
+          body: "Please refer to `docs/en/CHANGELOG.md` (or `docs/ja/CHANGELOG.md`) for details of this release."
+          draft: false
+          prerelease: false
           files: common_lib/target/release/libcommon_lib.rlib

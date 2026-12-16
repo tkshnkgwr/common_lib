@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.1] - 2026-12-16
+
+### Changed
+- Updated `.github/workflows/release.yml` to publish GitHub Releases automatically (`draft: false`) with release title and changelog link.
+
+---
+
 ## [0.5.0] - 2026-12-16
 
 ### Added
