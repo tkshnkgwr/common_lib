@@ -18,7 +18,8 @@ Key Testing Aspects:
 - **Single Instance, IME & Desktop Extensions (`desktop`)**: Named Mutex & RAII guard, IME non-panic checks, `WindowState` JSON persistence & multi-monitor safety guard (`window_state` feature), `ShellAppConfig` builder (`windows_shell` feature), egui Japanese font registration (`egui` feature), and toast/sound playback (`toast` feature).
 - **Data Obfuscation (`crypto`)**: Roundtrip encryption/decryption, empty-input/empty-key safety, and wrong-key rejection.
 - **Text Diff, Japanese Conversion & Migemo (`text`)**: LCS diffing, case-insensitive counting, byte formatting, tag suggestion, `ja_conv` conversions, and `MigemoEngine` romaji/sokuon/SKK/metacharacter escaping (`migemo` feature).
-- **Auto-Update Engine (`auto_update`, `auto_update` feature)**: Path-traversal validation, 64-hex SHA-256 checksum parsing, UTC timestamp boundary checks, and `MockReleaseBuilder` test harness.
+- **Auto-Update Engine (`auto_update`, `auto_update` feature)**: Path-traversal validation, 64-hex SHA-256 checksum parsing, UTC timestamp boundary checks, `egui_ui` progress/error formatting (`auto_update` + `egui`), and `MockReleaseBuilder` test harness.
+- **Japanese Holidays (`calendar`, `calendar` feature)**: Fixed holidays, Happy Monday transitions, Imperial birthdays, equinoxes, substitute/national holidays, 1948 boundary, 2020/2021 overrides, and JSON config validation errors.
 
 ---
 

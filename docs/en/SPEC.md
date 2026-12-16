@@ -25,7 +25,7 @@
 - `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` (Opt-in ZIP extraction for `archive` & `auto_update`)
 - `sha2 = { version = "0.11", optional = true }` (Opt-in SHA-256 verification for `auto_update`)
 - `semver = { version = "1.0", optional = true }` (Opt-in SemVer comparison for `auto_update`)
-- `serde_json = { version = "1.0", optional = true }` (Opt-in JSON persistence & API parsing for `window_state` & `auto_update`)
+- `serde_json = { version = "1.0", optional = true }` (Opt-in JSON persistence & parsing for `window_state`, `calendar`, and `auto_update`)
 - `thiserror = { version = "2", optional = true }` (Opt-in error derivation for `auto_update`)
 - `[target.'cfg(target_os = "windows")'.dependencies]`
   - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }`
@@ -33,18 +33,19 @@
 
 ### Feature Flags
 
-| Feature           | Default | Dependency                                                 | Role & Capabilities                                                                  |
-| :---------------- | :------ | :--------------------------------------------------------- | :----------------------------------------------------------------------------------- |
-| `default`         | Enabled | None (Core)                                                | `encoding`, `fs` (+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), `desktop` (+`ime`) |
-| `windows_desktop` | Off     | None (Win32)                                               | RAII single instance guard (`acquire_single_instance`)                               |
-| `egui`            | Off     | `egui`                                                     | egui Japanese font setup (`setup_japanese_fonts`)                                    |
-| `toast`           | Off     | `notify-rust`                                              | Windows desktop toast notifications (`show_toast`)                                   |
-| `window_state`    | Off     | `serde_json`                                               | Window bounds JSON persistence & multi-monitor safety guard (`WindowState`)          |
-| `windows_shell`   | Off     | `winreg`                                                   | Windows Explorer context menu & SendTo registration (`ShellAppConfig`)               |
-| `archive`         | Off     | `zip`                                                      | Safe ZIP archive browsing & extraction with CP932 & ZIP-bomb guard (`fs::archive`)   |
-| `migemo`          | Off     | `regex`                                                    | Romaji-to-Japanese incremental search regex builder (`MigemoEngine`)                 |
-| `auto_update`     | Off     | `ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror` | GitHub Releases check, SHA-256 verify, in-place swap (`auto_update`)                 |
-| `full`            | Off     | All                                                        | Enables all optional features above at once                                          |
+| Feature           | Default | Dependency                                                 | Role & Capabilities                                                                               |
+| :---------------- | :------ | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| `default`         | Enabled | None (Core)                                                | `encoding`, `fs` (+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), `desktop` (+`ime`)    |
+| `windows_desktop` | Off     | None (Win32)                                               | RAII single instance guard (`acquire_single_instance`, `acquire_single_instance_with_retry`)      |
+| `egui`            | Off     | `egui`                                                     | egui Japanese font setup (`setup_japanese_fonts`)                                                 |
+| `toast`           | Off     | `notify-rust`                                              | Windows desktop toast notifications (`show_toast`)                                                |
+| `window_state`    | Off     | `serde_json`                                               | Window bounds JSON persistence & multi-monitor safety guard (`WindowState`)                       |
+| `windows_shell`   | Off     | `winreg`                                                   | Windows Explorer context menu & SendTo registration (`ShellAppConfig`)                            |
+| `archive`         | Off     | `zip`                                                      | Safe ZIP archive browsing & extraction with CP932 & ZIP-bomb guard (`fs::archive`)                |
+| `migemo`          | Off     | `regex`                                                    | Romaji-to-Japanese incremental search regex builder (`MigemoEngine`)                              |
+| `calendar`        | Off     | `serde_json`                                               | Japanese national holiday calculation & JSON config validation (`calendar::jp_holidays`)          |
+| `auto_update`     | Off     | `ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror` | GitHub Releases check, SHA-256 verify, in-place swap (`auto_update`; +`egui` enables `egui_ui`)   |
+| `full`            | Off     | All                                                        | Enables all optional features above at once                                                       |
 
 ---
 
@@ -200,6 +201,7 @@ Provides an application-agnostic self-update and Windows in-place binary swap en
 - **Cleanup (`cleanup`)**: `cleanup_old_binaries`, `cleanup_old_binaries_with_log`, `cleanup_old_files_in_dir`, `cleanup_old_files_in_dir_with_retry`, `cleanup_staging_dir`, `cleanup_staging_dir_at`.
 - **Logging (`log`)**: `append_log`, `append_log_with_limit`, `LogLevel`, `DEFAULT_MAX_LOG_BYTES` (256 KiB size rotation).
 - **Mocking (`mock`)**: `MockReleaseBuilder` for generating local mock ZIPs, SHA256SUMS, and test fixtures.
+- **egui Titlebar UI (`egui_ui`, `auto_update` + `egui` features)**: `TitlebarUpdateController`, `TitlebarUpdateAction`, and `UpdateBadgeColors` for reusable titlebar update badges and confirmation dialogs.
 
 #### 2.7.4 Dedicated Error Type (`MoultError`)
 - Provides 14 variants (`Network`, `Http`, `Json`, `Io`, `Zip`, `ChecksumMismatch`, `ChecksumMissing`, `VersionParse`, `AssetNotFound`, `SwapFailed`, `AlreadyLatest`, `InvalidConfig`, `Cancelled`, `PermissionDenied`), aliased via `auto_update::Result<T>`.
@@ -216,4 +218,6 @@ Provides an application-agnostic self-update and Windows in-place binary swap en
 - **Windows IME Control (`desktop::ime`, default)**: `get_ime_open_status` and `set_ime_open_status` query and toggle IME state for the current process foreground window (safe stubs on non-Windows).
 - **Window Bounds Persistence (`desktop::window_state`, `window_state` feature)**: `WindowState`, `WindowConstraints`, and `RectBounds` provide JSON persistence and multi-monitor off-screen safety recovery.
 - **Windows Shell Integration (`desktop::shell_integration`, `windows_shell` feature)**: `ShellAppConfig` registers and unregisters Windows Explorer context menus and SendTo shortcuts.
+- **Japanese Holidays (`calendar::jp_holidays`, `calendar` feature)**: `HolidayConfig`, `calculate_holidays`, `validate_and_parse_config`, and `DEFAULT_JP_HOLIDAYS_JSON` compute Japanese national holidays (fixed, Happy Monday, Imperial birthdays, equinoxes, substitute/national holidays, and yearly overrides).
+- **Retryable Single Instance Guard (`desktop::acquire_single_instance_with_retry`, `windows_desktop` feature)**: Acquires the Named Mutex guard with bounded retry polling for smooth post-update restarts.
 

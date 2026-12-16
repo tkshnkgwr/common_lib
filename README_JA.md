@@ -31,6 +31,8 @@
 | `desktop::font`              | `egui` (オプトイン)          | システム日本語フォント自動探索＆豆腐化防止 (`setup_japanese_fonts`)              |
 | `desktop::toast`             | `toast` (オプトイン)         | Windows トースト通知 (`show_toast`), システム効果音 (`play_system_sound`)        |
 | `auto_update`                | `auto_update` (オプトイン)   | GitHub Releases 照会・SHA-256検証・自己更新スワップ (`UpdateManager`)            |
+| `auto_update::egui_ui`       | `auto_update` + `egui`       | egui タイトルバー向け更新バッジ＆確認ダイアログ制御 (`TitlebarUpdateController`) |
+| `calendar::jp_holidays`      | `calendar` (オプトイン)      | 日本の祝日算出エンジン・JSON設定バリデーション (`calculate_holidays`)            |
 
 ## 🚀 利用方法
 
@@ -58,6 +60,9 @@ common_lib = { path = "../common_lib" }
 
 # 日本語 Migemo インクリメンタル検索を利用する場合
 # common_lib = { path = "../common_lib", features = ["migemo"] }
+
+# 日本の祝日算出エンジンを利用する場合
+# common_lib = { path = "../common_lib", features = ["calendar"] }
 
 # GitHub Releases 連携の自己更新機能を利用する場合
 # common_lib = { path = "../common_lib", features = ["auto_update"] }

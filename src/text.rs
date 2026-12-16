@@ -207,7 +207,7 @@ pub fn suggest_tags(
         }
     }
 
-    scored_tags.sort_by_key(|b| std::cmp::Reverse(b.1));
+    scored_tags.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     scored_tags.truncate(5);
     scored_tags
 }

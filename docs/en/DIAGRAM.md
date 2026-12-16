@@ -20,7 +20,8 @@ graph TD
         desktop["desktop/ (ime, window_state, shell, font, toast)"]
         text["text/ (diff, ja_conv, migemo)"]
         error["error.rs"]
-        auto_update["auto_update/ (feature)"]
+        calendar["calendar/ (jp_holidays, feature)"]
+        auto_update["auto_update/ (feature, egui_ui)"]
     end
 
     lib -->|"Expose / Re-export"| encoding
@@ -30,6 +31,7 @@ graph TD
     lib -->|"Expose / Re-export"| desktop
     lib -->|"Expose / Re-export"| text
     lib -->|"Expose / Re-export"| error
+    lib -->|"Opt-in (calendar)"| calendar
     lib -->|"Opt-in (auto_update)"| auto_update
     lib -->|"Numeric Addition"| add["add"]
 
@@ -38,14 +40,15 @@ graph TD
     diagnostics -->|"Crash Logging"| diag_api["PanicLogConfig / install_panic_hook / record_fatal_error"]
     crypto -->|"Obfuscate / Decrypt"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
-    desktop -->|"Single Instance / IME"| check_single_instance["check_single_instance / acquire_single_instance / ime"]
+    desktop -->|"Single Instance / IME"| check_single_instance["check_single_instance / acquire_single_instance (_with_retry) / ime"]
     desktop -->|"Opt-in Extensions"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
 
     text -->|"Text / Convert / Search"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 
     error -->|"Custom Error"| Error["Error enum / Result alias"]
 
-    auto_update -->|"Facade"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus"]
+    calendar -->|"JP Holidays"| cal_api["calculate_holidays / validate_and_parse_config / HolidayConfig"]
+    auto_update -->|"Facade & UI"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus / egui_ui"]
     auto_update -->|"Pipeline"| au_flow["check / download / swap / cleanup / log / mock"]
     auto_update -->|"Dedicated Error"| MoultError["MoultError enum"]
 ```

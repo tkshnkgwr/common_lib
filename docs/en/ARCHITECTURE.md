@@ -34,7 +34,7 @@ This project is built with minimal, highly reliable external dependencies.
   - `regex = { version = "1.11", optional = true }`
     - Opt-in dependency for Japanese Migemo incremental search regex construction (`migemo` feature).
   - `ureq = { version = "3.6", features = ["json", "platform-verifier", "win-system-proxy"], optional = true }` / `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` / `sha2 = { version = "0.11", optional = true }` / `semver = { version = "1.0", optional = true }` / `serde_json = { version = "1.0", optional = true }` / `thiserror = { version = "2", optional = true }`
-    - Opt-in dependencies for `auto_update` (and `zip` for `archive`, `serde_json` for `window_state`): GitHub Releases API queries, downloads, SHA-256 verification, safe ZIP extraction, SemVer comparison, JSON persistence, and dedicated error definitions (`MoultError`).
+    - Opt-in dependencies for `auto_update` (and `zip` for `archive`, `serde_json` for `window_state` / `calendar`): GitHub Releases API queries, downloads, SHA-256 verification, safe ZIP extraction, SemVer comparison, JSON persistence/holiday parsing, and dedicated error definitions (`MoultError`).
   - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }` / `winreg = { version = "0.56", optional = true }`
     - Target-specific Windows dependencies for Named Mutexes, `MessageBeep`, IME control, and Windows shell registry integration (`windows_shell` feature).
 - **Dev-Dependencies**:
@@ -82,11 +82,16 @@ common_lib/
 │   │   ├── cleanup.rs      # Startup cleanup for *.old binaries and staging remnants
 │   │   ├── config.rs       # UpdateConfig builder and platform asset filter
 │   │   ├── download.rs     # Streaming download, SHA-256 verification, ZIP extraction
+│   │   ├── egui_ui.rs      # egui titlebar update badge & dialog UI (auto_update + egui)
 │   │   ├── error.rs        # Dedicated error type (MoultError)
 │   │   ├── log.rs          # UTC timestamped, size-rotated logging
 │   │   ├── mock.rs         # Local mock release builder for testing
 │   │   ├── mod.rs          # UpdateManager / UpdateStatus facade & re-exports
 │   │   └── swap.rs         # Windows in-place rename & swap, pair binary sync, restart
+│   ├── calendar/                # Japanese holiday calculation engine (calendar feature)
+│   │   ├── default_jp_holidays.json # Built-in holiday rules JSON
+│   │   ├── jp_holidays.rs       # Holiday calculation & config validation
+│   │   └── mod.rs               # calendar module definition & re-exports
 │   ├── crypto.rs           # Lightweight data encryption & decryption
 │   ├── desktop.rs          # Single instance locks & desktop aggregation
 │   ├── desktop/
@@ -146,7 +151,8 @@ graph TD
     Lib -->|Re-export| Crypto["crypto::encrypt_data / decrypt_data"]
     Lib -->|Re-export| Text["text::compute_diff / ja_conv / migemo / etc."]
     Lib -->|Re-export| ErrorMod[error::Error / Result]
-    Lib -->|Opt-in Module| AutoUpdate[auto_update::UpdateManager / check / download / swap / cleanup]
+    Lib -->|Opt-in Module| Calendar["calendar::jp_holidays"]
+    Lib -->|Opt-in Module| AutoUpdate["auto_update::UpdateManager / egui_ui / check / download / swap / cleanup"]
 
     Desktop -.->|Returns Error| ErrorMod
     Encoding -.->|Error-free/Lossy Conversion| Lib

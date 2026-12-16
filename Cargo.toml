@@ -1,6 +1,6 @@
 [package]
 name = "common_lib"
-version = "0.5.1"
+version = "0.6.0"
 license = "GPL-3.0-or-later"
 edition = "2024"
 
@@ -47,6 +47,7 @@ windows_desktop = []
 egui = ["dep:egui"]
 toast = ["dep:notify-rust"]
 window_state = ["dep:serde_json"]
+calendar = ["dep:serde_json"]
 windows_shell = ["dep:winreg"]
 archive = ["dep:zip"]
 migemo = ["dep:regex"]
@@ -63,6 +64,7 @@ full = [
     "egui",
     "toast",
     "window_state",
+    "calendar",
     "windows_shell",
     "archive",
     "migemo",

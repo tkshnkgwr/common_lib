@@ -225,7 +225,12 @@ impl WindowState {
     /// 完全に画面外、または残存面積比が `constraints.min_visible_ratio` 未満の場合に
     /// `custom_position = false`（中央配置フォールバック）へ切り替えます。
     pub fn apply_safety_guard(&mut self, screen: RectBounds, constraints: &WindowConstraints) {
+        let had_non_finite_pos = !self.x.is_finite() || !self.y.is_finite();
         self.sanitize_size(constraints);
+        if had_non_finite_pos {
+            self.custom_position = false;
+            return;
+        }
 
         let win_bounds = RectBounds::new(self.x, self.y, self.width, self.height);
         let win_area = win_bounds.area();

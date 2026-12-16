@@ -31,6 +31,8 @@
 | `desktop::font`              | `egui` (opt-in)           | Automatic system Japanese font setup for egui (`setup_japanese_fonts`)         |
 | `desktop::toast`             | `toast` (opt-in)          | Windows toast notifications (`show_toast`), system sounds                      |
 | `auto_update`                | `auto_update` (opt-in)    | GitHub Releases check, SHA-256 verification, in-place swap (`UpdateManager`)   |
+| `auto_update::egui_ui`       | `auto_update` + `egui`    | Titlebar update badge/dialog controller for egui (`TitlebarUpdateController`)  |
+| `calendar::jp_holidays`      | `calendar` (opt-in)       | Japanese national holiday calculation & JSON config validation                 |
 
 ## 🚀 Usage
 
@@ -58,6 +60,9 @@ common_lib = { path = "../common_lib" }
 
 # For Japanese Migemo incremental search
 # common_lib = { path = "../common_lib", features = ["migemo"] }
+
+# For Japanese holiday calculation & config validation
+# common_lib = { path = "../common_lib", features = ["calendar"] }
 
 # For GitHub Releases self-update engine
 # common_lib = { path = "../common_lib", features = ["auto_update"] }

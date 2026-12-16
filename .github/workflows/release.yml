@@ -12,24 +12,16 @@ jobs:
   release:
     name: Create Release
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: common_lib
 
     steps:
-      - name: Checkout common_lib
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          path: common_lib
-          token: ${{ secrets.PAT || github.token }}
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Enable Rust cache
         uses: swatinem/rust-cache@v2
-        with:
-          workspaces: common_lib
 
       - name: Build release binary
         run: cargo build --release --all-features
@@ -44,4 +36,4 @@ jobs:
           body: "Please refer to `docs/en/CHANGELOG.md` (or `docs/ja/CHANGELOG.md`) for details of this release."
           draft: false
           prerelease: false
-          files: common_lib/target/release/libcommon_lib.rlib
+          files: target/release/libcommon_lib.rlib

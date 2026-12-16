@@ -35,7 +35,7 @@
   - `regex = { version = "1.11", optional = true }`
     - `migemo` feature 有効時に、ローマ字日本語インクリメンタル検索の正規表現構築に利用します。
   - `ureq = { version = "3.6", features = ["json", "platform-verifier", "win-system-proxy"], optional = true }` / `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` / `sha2 = { version = "0.11", optional = true }` / `semver = { version = "1.0", optional = true }` / `serde_json = { version = "1.0", optional = true }` / `thiserror = { version = "2", optional = true }`
-    - `auto_update`（および `zip` は `archive`、`serde_json` は `window_state`）feature 有効時に、GitHub Releases API 照会、ダウンロード、SHA-256 検証、安全な ZIP 展開、セマンティックバージョン比較、JSON 永続化、および専用エラー型 (`MoultError`) に利用します。
+    - `auto_update`（および `zip` は `archive`、`serde_json` は `window_state` / `calendar`）feature 有効時に、GitHub Releases API 照会、ダウンロード、SHA-256 検証、安全な ZIP 展開、セマンティックバージョン比較、JSON 永続化・祝日設定解析、および専用エラー型 (`MoultError`) に利用します。
   - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }` / `winreg = { version = "0.56", optional = true }`
     - Windows 環境用のターゲット依存関係です。Win32 API を介した Named Mutex・`MessageBeep`・IME 制御、および `windows_shell` feature 時のレジストリ操作に使用しています。
 - **開発依存 (Dev-Dependencies)**:
@@ -83,11 +83,16 @@ common_lib/
 │   │   ├── cleanup.rs      # 起動時の *.old 旧バイナリ・ステージング残骸クリーンアップ
 │   │   ├── config.rs       # UpdateConfig ビルダーおよびプラットフォームフィルタ定義
 │   │   ├── download.rs     # ストリーミングダウンロード・SHA-256検証・ZIP展開
+│   │   ├── egui_ui.rs      # egui タイトルバー向け更新バッジ＆ダイアログ UI (auto_update + egui)
 │   │   ├── error.rs        # 専用エラー型 (MoultError) 定義
 │   │   ├── log.rs          # UTC タイムスタンプ・サイズローテーション付きログ出力
 │   │   ├── mock.rs         # テスト用ローカルモックリリース生成ビルダー
 │   │   ├── mod.rs          # UpdateManager / UpdateStatus 統合ファサード・再エクスポート
 │   │   └── swap.rs         # Windows インプレース・リネーム＆スワップ、ペアバイナリ同期、再起動
+│   ├── calendar/                # 日本の祝日算出エンジン (calendar feature)
+│   │   ├── default_jp_holidays.json # 標準祝日定義 JSON
+│   │   ├── jp_holidays.rs       # 祝日算出・設定バリデーション
+│   │   └── mod.rs               # calendar モジュール定義・再エクスポート
 │   ├── crypto.rs           # 簡易データ暗号化・復号
 │   ├── desktop.rs          # 二重起動防止およびデスクトップ機能集約
 │   ├── desktop/
@@ -147,7 +152,8 @@ graph TD
     Lib -->|再エクスポート| Crypto["crypto::encrypt_data / decrypt_data"]
     Lib -->|再エクスポート| Text["text::compute_diff / ja_conv / migemo / etc."]
     Lib -->|再エクスポート| ErrorMod[error::Error / Result]
-    Lib -->|オプトイン公開| AutoUpdate[auto_update::UpdateManager / check / download / swap / cleanup]
+    Lib -->|オプトイン公開| Calendar["calendar::jp_holidays"]
+    Lib -->|オプトイン公開| AutoUpdate["auto_update::UpdateManager / egui_ui / check / download / swap / cleanup"]
 
     Desktop -.->|エラー返却| ErrorMod
     Encoding -.->|エラーフリー/Lossy変換| Lib

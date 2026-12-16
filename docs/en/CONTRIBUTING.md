@@ -42,7 +42,7 @@ Before submitting a pull request or committing changes, you must run the followi
 
 - **Unit Testing**: If you add a new feature or modify core logic, you should add or expand unit tests.
 - **Documentation**: All public APIs (`pub fn`, `pub struct`, `pub enum`) must be documented with doc comments (`///`). If API specifications change, remember to update `docs/en/SPEC.md` and `docs/en/DIAGRAM.md` (and their Japanese counterparts in `docs/ja/`).
-- **Config & Workflow Protection**: Do not modify files under `.github/workflows/`, `.github/dependabot.yml`, or `.gitattributes` without explicit approval and recording the changes in `docs/en/CHANGELOG.md` and `docs/ja/CHANGELOG.md`.
+- **Config & Workflow Protection**: Do not modify files under `.github/workflows/` or `.gitattributes` without explicit approval and recording the changes in `docs/en/CHANGELOG.md` and `docs/ja/CHANGELOG.md`.
 
 ---
 

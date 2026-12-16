@@ -18,7 +18,8 @@
 - **二重起動防止・IME・デスクトップ拡張 (`desktop`)**: Named Mutex 重複検出・RAII ガード、IME 制御の非パニック確認、`WindowState` の JSON 永続化・画面外安全ガード (`window_state` feature)、`ShellAppConfig` 構築検証 (`windows_shell` feature)、egui 日本語フォント登録 (`egui` feature)、トースト通知＆効果音 (`toast` feature)
 - **データ難読化 (`crypto`)**: 暗号化・復号ラウンドトリップ、空文字・空キー耐性、不正キー検出
 - **テキスト差分・文字種変換・Migemo (`text`)**: LCS 差分計算、大文字小文字非区別カウント、バイト表記、タグ提案、`ja_conv` の全角/半角・かな変換、`MigemoEngine` のローマ字／促音／SKK辞書／記号エスケープ検証 (`migemo` feature)
-- **自動アップデート (`auto_update`, `auto_update` feature)**: パストラバーサル検証、SHA-256 チェックサム64桁16進検証、UTC タイムスタンプ境界日検証、および `MockReleaseBuilder` を用いたローカル結合テスト基盤
+- **自動アップデート (`auto_update`, `auto_update` feature)**: パストラバーサル検証、SHA-256 チェックサム64桁16進検証、UTC タイムスタンプ境界日検証、`egui_ui` 進捗・エラーメッセージ整形（`auto_update` + `egui`）、および `MockReleaseBuilder` を用いたローカル結合テスト基盤
+- **日本の祝日算出 (`calendar`, `calendar` feature)**: 固定祝日・ハッピーマンデー移行・歴代天皇誕生日・春分/秋分・振替休日・国民の休日・1948年境界・2020/2021年特例上書き・設定 JSON バリデーションエラー検証
 
 ---
 

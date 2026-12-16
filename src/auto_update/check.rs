@@ -99,10 +99,28 @@ fn current_unix_timestamp() -> u64 {
 
 /// キャッシュファイルのパスを取得
 fn get_cache_file_path(config: &UpdateConfig) -> PathBuf {
+    let sanitize = |s: &str| -> String {
+        let cleaned: String = s
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || matches!(c, '-' | '_') {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        if cleaned.is_empty() {
+            "app".to_string()
+        } else {
+            cleaned
+        }
+    };
     let dir = config.cache_dir.clone().unwrap_or_else(|| {
         std::env::temp_dir().join(format!(
             "{}_{}_update_cache",
-            config.repo_owner, config.repo_name
+            sanitize(&config.repo_owner),
+            sanitize(&config.repo_name)
         ))
     });
     let file_name = if config.include_prerelease {

@@ -123,6 +123,27 @@ pub fn acquire_single_instance(_mutex_name: &str) -> Option<SingleInstanceGuard>
     Some(SingleInstanceGuard)
 }
 
+/// 指定された名前の Named Mutex の取得を指定回数までリトライしながら試行します。
+///
+/// 自己更新による即時再起動時など、旧プロセスの終了直後に新プロセスが起動する場面で
+/// わずかなタイミング差による二重起動誤検知を回避するために使用します。
+pub fn acquire_single_instance_with_retry(
+    mutex_name: &str,
+    max_attempts: usize,
+    retry_interval: std::time::Duration,
+) -> Option<SingleInstanceGuard> {
+    let attempts = max_attempts.max(1);
+    for attempt in 0..attempts {
+        if let Some(guard) = acquire_single_instance(mutex_name) {
+            return Some(guard);
+        }
+        if attempt + 1 < attempts {
+            std::thread::sleep(retry_interval);
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,6 +167,16 @@ mod tests {
 
         let guard3 = acquire_single_instance("common_lib_test_mutex");
         assert!(guard3.is_some());
+    }
+
+    #[test]
+    fn test_acquire_single_instance_with_retry() {
+        let guard = acquire_single_instance_with_retry(
+            "common_lib_test_retry_mutex",
+            3,
+            std::time::Duration::from_millis(10),
+        );
+        assert!(guard.is_some());
     }
 
     #[test]

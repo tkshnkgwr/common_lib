@@ -42,7 +42,7 @@ Rust (stable, 2024 エディション以降) がインストールされてい�
 
 - **ユニットテストの追加**: 新機能の追加やコアロジックの修正を行う場合は、必ず関連するユニットテストを追加・拡張してください。
 - **ドキュメンテーション**: すべてのパブリック API (`pub fn`, `pub struct`, `pub enum` 等) には、ドキュメンテーションコメント (`///`) を記述してください。また、APIの仕様に変更があった場合は `docs/ja/SPEC.md` や `docs/ja/DIAGRAM.md` を忘れずに更新してください。
-- **設定ファイル・CI定義の保護**: `.github/workflows/` 下のワークフロー定義、`.github/dependabot.yml`、`.gitattributes` などを変更する場合は、必ず `docs/ja/CHANGELOG.md` および `docs/en/CHANGELOG.md` にその変更内容と理由を記録してください。
+- **設定ファイル・CI定義の保護**: `.github/workflows/` 下のワークフロー定義や `.gitattributes` などを変更する場合は、必ず `docs/ja/CHANGELOG.md` および `docs/en/CHANGELOG.md` にその変更内容と理由を記録してください。
 
 ---
 

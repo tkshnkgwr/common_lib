@@ -48,13 +48,15 @@ Tracking implementation status, immediate tasks, and future backlog items for `c
   - Native Windows desktop toast notifications via `notify-rust` (`show_toast`).
   - Native system sound playback (Information, Warning, Error, OK) via Win32 `MessageBeep` (`play_system_sound`).
 - **Self-Update & In-Place Swap Engine (`auto_update`, `auto_update` feature)**:
-  - Integrated GitHub Releases version checking (with TTL cache, ETag, retries, prerelease/skip-version controls), cancellable streaming download with progress callbacks, mandatory SHA-256 verification and ZIP extraction, Windows file-lock-safe `.old` rename & swap with pair-binary sync, startup cleanup, size-rotated logging, and a local mock test harness (`MockReleaseBuilder`).
+  - Integrated GitHub Releases version checking (with TTL cache, ETag, retries, prerelease/skip-version controls), cancellable streaming download with progress callbacks, mandatory SHA-256 verification and ZIP extraction, Windows file-lock-safe `.old` rename & swap with pair-binary sync, startup cleanup, size-rotated logging, `egui_ui` titlebar badge/dialog controller (`auto_update` + `egui`), and a local mock test harness (`MockReleaseBuilder`).
+- **Japanese Holiday Calculation Engine (`calendar::jp_holidays`, `calendar` feature)**:
+  - Type-safe calculation of fixed holidays, Happy Mondays, Imperial birthdays, equinoxes, substitute/national holidays, and yearly overrides from built-in or external JSON rules.
 
 ### Quality & Infrastructure
 - **Feature Flag Dependency Separation**:
-  - Complete decoupling between lightweight CLI defaults (`default`) and opt-in features (`windows_desktop`, `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, `auto_update`, `full`).
+  - Complete decoupling between lightweight CLI defaults (`default`) and opt-in features (`windows_desktop`, `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, `calendar`, `auto_update`, `full`).
 - **Automated Testing & Benchmarks**:
-  - 68 unit tests and 27 doc-tests fully passing (95 tests in total).
+  - 80 unit tests and 27 doc-tests fully passing (107 tests in total).
   - Criterion benchmarks for LCS diff computation (`benches/text_diff.rs`) and encoding detection (`benches/encoding.rs`).
 - **CI/CD Pipeline**:
   - GitHub Actions for build, test, Clippy, and Rustfmt checks.
@@ -63,11 +65,7 @@ Tracking implementation status, immediate tasks, and future backlog items for `c
 
 ---
 
-## 2. Immediate Tasks (In Progress / Todo)
-
-### [In Progress]
-- **Multilingual Links Verification**:
-  - Verify relative links and mutual language toggles between `docs/ja/` and `docs/en/`.
+## 2. Immediate Tasks (Todo)
 
 ### [Todo]
 - **Non-Windows CI Test Expansion**:

@@ -23,7 +23,7 @@ Performance metrics, memory footprint, binary size impact, and algorithmic compl
 - Compiled as an `rlib`.
 - Dependency on `serde` adds minimal size overhead (a few dozen KB) as only needed features are linked.
 - Dependency on `windows` crate links only essential Win32 APIs (`CreateMutexW`, `CloseHandle`), incurring zero unnecessary size overhead.
-- `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, and `auto_update` (`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`, `regex`, `winreg`) are isolated behind opt-in feature flags, adding zero binary size overhead to default CLI builds.
+- `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, `calendar`, and `auto_update` (`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`, `regex`, `winreg`) are isolated behind opt-in feature flags, adding zero binary size overhead to default CLI builds.
 
 ---
 

@@ -8,6 +8,8 @@ pub mod check;
 pub mod cleanup;
 pub mod config;
 pub mod download;
+#[cfg(feature = "egui")]
+pub mod egui_ui;
 pub mod error;
 pub mod log;
 pub mod mock;

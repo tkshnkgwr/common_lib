@@ -20,7 +20,8 @@ graph TD
         desktop["desktop/ (ime, window_state, shell, font, toast)"]
         text["text/ (diff, ja_conv, migemo)"]
         error["error.rs"]
-        auto_update["auto_update/ (feature)"]
+        calendar["calendar/ (jp_holidays, feature)"]
+        auto_update["auto_update/ (feature, egui_ui)"]
     end
 
     lib -->|"モジュール公開 / 再エクスポート"| encoding
@@ -30,6 +31,7 @@ graph TD
     lib -->|"モジュール公開 / 再エクスポート"| desktop
     lib -->|"モジュール公開 / 再エクスポート"| text
     lib -->|"モジュール公開 / 再エクスポート"| error
+    lib -->|"オプトイン公開 (calendar)"| calendar
     lib -->|"オプトイン公開 (auto_update)"| auto_update
     lib -->|"数値加算"| add["add"]
 
@@ -38,14 +40,15 @@ graph TD
     diagnostics -->|"クラッシュログ"| diag_api["PanicLogConfig / install_panic_hook / record_fatal_error"]
     crypto -->|"難読化・復号"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
-    desktop -->|"二重起動・IME"| check_single_instance["check_single_instance / acquire_single_instance / ime"]
+    desktop -->|"二重起動・IME"| check_single_instance["check_single_instance / acquire_single_instance (_with_retry) / ime"]
     desktop -->|"オプトイン拡張"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
 
     text -->|"テキスト処理・変換・検索"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 
     error -->|"独自エラー"| Error["Error enum / Result alias"]
 
-    auto_update -->|"統合管理"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus"]
+    calendar -->|"祝日算出"| cal_api["calculate_holidays / validate_and_parse_config / HolidayConfig"]
+    auto_update -->|"統合管理・UI"| UpdateManager["UpdateManager / UpdateConfig / UpdateStatus / egui_ui"]
     auto_update -->|"照会・検証・スワップ"| au_flow["check / download / swap / cleanup / log / mock"]
     auto_update -->|"専用エラー"| MoultError["MoultError enum"]
 ```

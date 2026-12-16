@@ -23,7 +23,7 @@
 - ライブラリは `rlib` としてコンパイルされます。
 - 依存する `serde` クレートはシリアライズ用に必要ですが、必要最低限の機能のみがリンクされるため、最終バイナリ（アプリケーション）へのサイズ増加の影響は数十 KB 程度に抑えられます。
 - Windows の `windows` クレート依存についても、使用している `CreateMutexW` や `CloseHandle` などの Win32 API 呼び出しのみが静的リンク/インポートされるため、無駄なフットプリント増加はありません。
-- `egui`、`toast`、`window_state`、`windows_shell`、`archive`、`migemo`、および `auto_update`（`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`, `regex`, `winreg`）はすべてオプトイン feature として分離されているため、デフォルト構成（CLI ツール等）のバイナリサイズには一切影響しません。
+- `egui`、`toast`、`window_state`、`windows_shell`、`archive`、`migemo`、`calendar`、および `auto_update`（`ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror`, `regex`, `winreg`）はすべてオプトイン feature として分離されているため、デフォルト構成（CLI ツール等）のバイナリサイズには一切影響しません。
 
 ---
 

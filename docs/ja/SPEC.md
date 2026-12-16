@@ -25,7 +25,7 @@
 - `zip = { version = "9.9", default-features = false, features = ["deflate"], optional = true }` (`archive` / `auto_update` ZIP展開用オプトイン)
 - `sha2 = { version = "0.11", optional = true }` (`auto_update` SHA-256 チェックサム検証用オプトイン)
 - `semver = { version = "1.0", optional = true }` (`auto_update` バージョン比較用オプトイン)
-- `serde_json = { version = "1.0", optional = true }` (`window_state` / `auto_update` JSON解析・永続化用オプトイン)
+- `serde_json = { version = "1.0", optional = true }` (`window_state` / `calendar` / `auto_update` JSON解析・永続化用オプトイン)
 - `thiserror = { version = "2", optional = true }` (`auto_update` エラー型定義用オプトイン)
 - `[target.'cfg(target_os = "windows")'.dependencies]`
   - `windows = { version = "0.62.2", features = ["Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_System_Diagnostics_Debug"] }`
@@ -33,18 +33,19 @@
 
 ### フィーチャー構成 (Features)
 
-| フィーチャー      | デフォルト | 依存クレート                                               | 主な役割・提供機能                                                               |
-| :---------------- | :--------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| `default`         | 有効       | なし (コア)                                                | `encoding`, `fs` (基本+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), 基本 `desktop` (+`ime`) |
-| `windows_desktop` | 無効       | なし (Win32)                                               | RAII ガード方式の二重起動防止 (`acquire_single_instance`)                        |
-| `egui`            | 無効       | `egui`                                                     | egui 向け日本語フォント自動探索＆登録 (`setup_japanese_fonts`)                   |
-| `toast`           | 無効       | `notify-rust`                                              | Windows デスクトップトースト通知 (`show_toast`)                                  |
-| `window_state`    | 無効       | `serde_json`                                               | ウィンドウ位置・サイズ永続化＆マルチモニタ画面外脱出防止ガード (`WindowState`)   |
-| `windows_shell`   | 無効       | `winreg`                                                   | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                 |
-| `archive`         | 無効       | `zip`                                                      | CP932対応・ZIPボム対策付き安全 ZIP 書庫一覧取得＆展開 (`fs::archive`)            |
-| `migemo`          | 無効       | `regex`                                                    | ローマ字日本語インクリメンタル検索正規表現ビルダー (`MigemoEngine`)              |
-| `auto_update`     | 無効       | `ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror` | GitHub Releases 照会・SHA-256検証・インプレース自己更新 (`auto_update`)          |
-| `full`            | 無効       | すべて                                                     | 上記すべてのオプトイン機能を一括有効化                                           |
+| フィーチャー      | デフォルト | 依存クレート                                               | 主な役割・提供機能                                                                                       |
+| :---------------- | :--------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| `default`         | 有効       | なし (コア)                                                | `encoding`, `fs` (基本+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), 基本 `desktop` (+`ime`)  |
+| `windows_desktop` | 無効       | なし (Win32)                                               | RAII ガード方式の二重起動防止 (`acquire_single_instance`, `acquire_single_instance_with_retry`)          |
+| `egui`            | 無効       | `egui`                                                     | egui 向け日本語フォント自動探索＆登録 (`setup_japanese_fonts`)                                           |
+| `toast`           | 無効       | `notify-rust`                                              | Windows デスクトップトースト通知 (`show_toast`)                                                          |
+| `window_state`    | 無効       | `serde_json`                                               | ウィンドウ位置・サイズ永続化＆マルチモニタ画面外脱出防止ガード (`WindowState`)                           |
+| `windows_shell`   | 無効       | `winreg`                                                   | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                                         |
+| `archive`         | 無効       | `zip`                                                      | CP932対応・ZIPボム対策付き安全 ZIP 書庫一覧取得＆展開 (`fs::archive`)                                    |
+| `migemo`          | 無効       | `regex`                                                    | ローマ字日本語インクリメンタル検索正規表現ビルダー (`MigemoEngine`)                                      |
+| `calendar`        | 無効       | `serde_json`                                               | 日本の祝日算出エンジン・JSON設定バリデーション (`calendar::jp_holidays`)                                 |
+| `auto_update`     | 無効       | `ureq`, `zip`, `sha2`, `semver`, `serde_json`, `thiserror` | GitHub Releases 照会・SHA-256検証・インプレース自己更新 (`auto_update`、+`egui` で `egui_ui` 有効)       |
+| `full`            | 無効       | すべて                                                     | 上記すべてのオプトイン機能を一括有効化                                                                   |
 
 ---
 
@@ -208,6 +209,7 @@ GitHub Releases 連携の脱皮型自己更新＆Windows インプレース・�
 - **クリーンアップ (`cleanup`)**: `cleanup_old_binaries`, `cleanup_old_binaries_with_log`, `cleanup_old_files_in_dir`, `cleanup_old_files_in_dir_with_retry`, `cleanup_staging_dir`, `cleanup_staging_dir_at`。
 - **ログ (`log`)**: `append_log`, `append_log_with_limit`, `LogLevel`, `DEFAULT_MAX_LOG_BYTES` (256 KiB ローテーション)。
 - **モック (`mock`)**: `MockReleaseBuilder`（テスト用の ZIP・SHA256SUMS・ローカルモック生成）。
+- **egui タイトルバー UI (`egui_ui`, `auto_update` + `egui` feature)**: `TitlebarUpdateController`, `TitlebarUpdateAction`, `UpdateBadgeColors` により、タイトルバー上の更新通知バッジおよび確認ダイアログ描画を共通提供。
 
 #### 2.7.4 専用エラー型 (`MoultError`)
 - `Network`, `Http`, `Json`, `Io`, `Zip`, `ChecksumMismatch`, `ChecksumMissing`, `VersionParse`, `AssetNotFound`, `SwapFailed`, `AlreadyLatest`, `InvalidConfig`, `Cancelled`, `PermissionDenied` の14バリアントを提供し、`auto_update::Result<T>` としてエイリアスされています。
@@ -224,5 +226,7 @@ GitHub Releases 連携の脱皮型自己更新＆Windows インプレース・�
 - **Windows IME 制御 (`desktop::ime`, default)**: `get_ime_open_status`, `set_ime_open_status` により自プロセスフォアグラウンドウィンドウの IME ON/OFF 状態を取得・制御（非 Windows 環境では安全なスタブを返却）。
 - **ウィンドウ状態永続化 (`desktop::window_state`, `window_state` feature)**: `WindowState`, `WindowConstraints`, `RectBounds` により JSON 永続化とマルチモニタ画面外脱出防止ガードを提供。
 - **Windows シェル連携 (`desktop::shell_integration`, `windows_shell` feature)**: `ShellAppConfig` によりエクスプローラ右クリックメニューおよび SendTo ショートカットの登録・解除を提供。
+- **日本の祝日算出 (`calendar::jp_holidays`, `calendar` feature)**: `HolidayConfig`, `calculate_holidays`, `validate_and_parse_config`, `DEFAULT_JP_HOLIDAYS_JSON` により固定祝日・ハッピーマンデー・歴代天皇誕生日・春分/秋分・振替休日・国民の休日・特定年上書きを算出。
+- **リトライ付き二重起動ガード (`desktop::acquire_single_instance_with_retry`, `windows_desktop` feature)**: 自己更新後の再起動時など、旧プロセス終了待ちの短時間リトライ付きで Named Mutex ガードを取得。
 
 

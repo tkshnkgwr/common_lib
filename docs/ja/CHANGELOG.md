@@ -4,6 +4,20 @@
 
 本プロジェクトの変更履歴です。
 
+## [0.6.0] - 2026-12-16
+
+### Added
+- **日本の祝日算出エンジン (`calendar::jp_holidays`, `calendar` feature)**: 内蔵標準 JSON および外部設定対応の祝日算出・バリデーション機能を追加。
+- **egui タイトルバー向け更新 UI (`auto_update::egui_ui`, `auto_update` + `egui` feature)**: 更新バッジおよび確認ダイアログの共通コントローラを追加。
+- **リトライ付き二重起動ガード (`desktop::acquire_single_instance_with_retry`)**: 自己更新後の再起動時などに対応した短時間リトライ付き Named Mutex 取得を追加。
+
+### Fixed
+- `calendar::jp_holidays` の `day_of_week` / `get_nth_monday` 境界値アンダーフローガード、および `auto_update`（`swap.rs` / `check.rs`）のパス要素サニタイズ・検証を追加。
+- `text::suggest_tags` の同スコア時の並び順をタグ名タイブレークで決定論化。
+- `.github/workflows/release.yml` の冗長なサブディレクトリチェックアウトをルートチェックアウトへ簡素化。
+
+---
+
 ## [0.5.1] - 2026-12-16
 
 ### Changed

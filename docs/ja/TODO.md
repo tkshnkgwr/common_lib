@@ -48,13 +48,15 @@
   - `notify-rust` による Windows ネイティブのデスクトップトースト通知表示 (`show_toast`)。
   - Win32 API `MessageBeep` を利用した情報音・警告音・エラー音等のシステム効果音再生 (`play_system_sound`)。
 - **脱皮型自己更新＆インプレース・スワップエンジン (`auto_update`, `auto_update` feature)**:
-  - GitHub Releases API 照会（TTL キャッシュ・ETag・リトライ・プレリリース／スキップバージョン対応）、ストリーミングダウンロード（進捗コールバック・キャンセル対応）、SHA-256 検証＆ZIP展開、実行中バイナリの `.old` リネーム置換とペアバイナリ同期、起動時の自動クリーンアップ、ローテーション付きログ出力、およびモックテスト基盤（`MockReleaseBuilder`）を統合。
+  - GitHub Releases API 照会（TTL キャッシュ・ETag・リトライ・プレリリース／スキップバージョン対応）、ストリーミングダウンロード（進捗コールバック・キャンセル対応）、SHA-256 検証＆ZIP展開、実行中バイナリの `.old` リネーム置換とペアバイナリ同期、起動時の自動クリーンアップ、ローテーション付きログ出力、`egui_ui` タイトルバー更新バッジ／ダイアログ（`auto_update` + `egui`）、およびモックテスト基盤（`MockReleaseBuilder`）を統合。
+- **日本の祝日算出エンジン (`calendar::jp_holidays`, `calendar` feature)**:
+  - 内蔵標準 JSON および外部設定に基づき、固定祝日・ハッピーマンデー・歴代天皇誕生日・春分/秋分・振替休日・国民の休日・特例上書きを型安全に算出。
 
 ### 開発・品質管理基盤
 - **フィーチャーフラグによる依存分離**:
-  - CLI向け軽量コア構成 (`default`) と、オプトイン構成 (`windows_desktop`, `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, `auto_update`, `full`) の完全分離。
+  - CLI向け軽量コア構成 (`default`) と、オプトイン構成 (`windows_desktop`, `egui`, `toast`, `window_state`, `windows_shell`, `archive`, `migemo`, `calendar`, `auto_update`, `full`) の完全分離。
 - **テスト・ベンチマーク自動化**:
-  - ユニットテスト（全68件）および Doctest（全27件）の完全合格（計95件）。
+  - ユニットテスト（全80件）および Doctest（全27件）の完全合格（計107件）。
   - `criterion` を用いた LCS 差分計算 (`benches/text_diff.rs`) および文字コード自動判定 (`benches/encoding.rs`) のパフォーマンスベンチマークを整備。
 - **CI/CD環境**:
   - GitHub Actions によるビルド・テスト・Clippy・Rustfmtの自動チェックワークフローの構築。
@@ -63,11 +65,7 @@
 
 ---
 
-## 2. 直近のタスク (In Progress / Todo)
-
-### [In Progress]
-- **ドキュメント多言語化の動作・リンク同期確認**:
-  - `docs/ja/` および `docs/en/` 配下の全ドキュメント間の言語切り替えリンクおよび相対参照パスの検証。
+## 2. 直近のタスク (Todo)
 
 ### [Todo]
 - **非Windows環境向けCIテストの拡充**:

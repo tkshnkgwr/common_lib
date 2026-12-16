@@ -4,6 +4,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0] - 2026-12-16
+
+### Added
+- **Japanese Holiday Calculation Engine (`calendar::jp_holidays`, `calendar` feature)**: Built-in and external JSON holiday calculation and validation.
+- **egui Titlebar Update UI (`auto_update::egui_ui`, `auto_update` + `egui` features)**: Reusable update badge and confirmation dialog controller.
+- **Retryable Single Instance Guard (`desktop::acquire_single_instance_with_retry`)**: Bounded retry polling for post-update restarts.
+
+### Fixed
+- Added boundary guards in `calendar::jp_holidays` (`day_of_week`, `get_nth_monday`) and path-component validation/sanitization in `auto_update` (`swap.rs`, `check.rs`).
+- Made `text::suggest_tags` sorting deterministic on score ties by breaking ties on tag name.
+- Simplified `.github/workflows/release.yml` to use root repository checkout consistent with `ci.yml`.
+
+---
+
 ## [0.5.1] - 2026-12-16
 
 ### Changed

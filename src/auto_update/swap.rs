@@ -9,6 +9,9 @@ use std::process::Command;
 
 /// 展開ディレクトリから該当するバイナリファイル（サブディレクトリ内も走査）を探索
 pub fn find_binary_in_extracted(extracted_dir: &Path, bin_name: &str) -> Option<PathBuf> {
+    if super::download::validate_single_path_component(bin_name, "binary name").is_err() {
+        return None;
+    }
     // まず直下をチェック
     let direct = extracted_dir.join(bin_name);
     if direct.exists() && direct.is_file() {
@@ -150,6 +153,7 @@ pub fn swap_in_place(extracted_dir: &Path, config: &UpdateConfig) -> Result<()> 
 
     // 2. ペアバイナリ（GUIに対するTUI、またはその逆）が存在する場合のスワップ
     if let Some(ref pair_name) = config.pair_bin_name {
+        super::download::validate_single_path_component(pair_name, "pair binary name")?;
         let pair_installed = bin_dir.join(pair_name);
         if let Some(new_pair) = find_binary_in_extracted(extracted_dir, pair_name) {
             // ペアファイルが既にインストール先に存在する場合、あるいは新規配置する場合

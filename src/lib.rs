@@ -11,9 +11,12 @@
 //! - [`text`] - テキスト差分計算（LCS）、日本語文字種変換 (`ja_conv`)、Migemo インクリメンタル検索 (`migemo` feature)、単語出現頻度カウント、バイト数表記、タグ自動提案
 //! - [`error`] - クレート共通のエラー型および結果型
 //! - [`auto_update`] - GitHub Releases 連携の脱皮型自己更新＆インプレース・スワップエンジン (`auto_update` feature)
+//! - [`calendar`] - 日本の祝日算出エンジン・設定バリデーション (`calendar` feature)
 
 #[cfg(feature = "auto_update")]
 pub mod auto_update;
+#[cfg(feature = "calendar")]
+pub mod calendar;
 pub mod crypto;
 pub mod desktop;
 pub mod diagnostics;
@@ -24,7 +27,10 @@ pub mod text;
 
 // エクスポートする基本型と関数の再エクスポート
 pub use crypto::{DEFAULT_SECRET_KEY, decrypt_data, encrypt_data, is_encrypted};
-pub use desktop::{check_single_instance, get_ime_open_status, set_ime_open_status};
+pub use desktop::{
+    acquire_single_instance_with_retry, check_single_instance, get_ime_open_status,
+    set_ime_open_status,
+};
 pub use diagnostics::{PanicLogConfig, install_panic_hook, record_fatal_error};
 pub use encoding::{EncodingType, LineEnding, detect_encoding, detect_line_ending, to_utf8_lossy};
 pub use error::{Error, Result};
