@@ -29,6 +29,7 @@
 | `desktop::window_state`      | `window_state` (opt-in)   | Window bounds JSON persistence & multi-monitor safety guard (`WindowState`)    |
 | `desktop::shell_integration` | `windows_shell` (opt-in)  | Windows Explorer context menu & SendTo registration (`ShellAppConfig`)         |
 | `desktop::font`              | `egui` (opt-in)           | Automatic system Japanese font setup for egui (`setup_japanese_fonts`)         |
+| `desktop::ui_icons`          | `egui` (opt-in)           | 85 monochrome vector line icons & widgets ([Catalog](docs/en/UI_ICONS.md))     |
 | `desktop::toast`             | `toast` (opt-in)          | Windows toast notifications (`show_toast`), system sounds                      |
 | `auto_update`                | `auto_update` (opt-in)    | GitHub Releases check, SHA-256 verification, in-place swap (`UpdateManager`)   |
 | `auto_update::egui_ui`       | `auto_update` + `egui`    | Titlebar update badge/dialog controller for egui (`TitlebarUpdateController`)  |

@@ -75,7 +75,8 @@ common_lib/
 │       ├── SECURITY.md     # Security Policy
 │       ├── SPEC.md         # Functional Specification
 │       ├── TESTING.md      # Testing Guide
-│       └── TODO.md         # Roadmap & Todo
+│       ├── TODO.md         # Roadmap & Todo
+│       └── UI_ICONS.md     # Monochrome Vector Line Icons Catalog (85 icons)
 ├── src/                    # Source code
 │   ├── auto_update/        # Self-update & in-place swap engine (auto_update feature)
 │   │   ├── check.rs        # GitHub Releases API query, ETag/TTL cache, SemVer comparison
@@ -99,6 +100,7 @@ common_lib/
 │   │   ├── ime.rs               # Windows IME ON/OFF control
 │   │   ├── shell_integration.rs # Windows context menu & SendTo (windows_shell feature)
 │   │   ├── toast.rs             # Windows toast notifications & sounds (toast feature)
+│   │   ├── ui_icons.rs          # egui monochrome vector line icons & UI widgets (egui feature)
 │   │   └── window_state.rs      # Window bounds persistence & guard (window_state feature)
 │   ├── diagnostics/
 │   │   ├── mod.rs               # diagnostics module definition & re-exports

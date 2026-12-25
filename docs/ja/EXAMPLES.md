@@ -301,6 +301,50 @@ fn main() -> eframe::Result<()> {
 
 ---
 
+## 9.1 egui 単色線画ベクターアイコン描画 (`desktop::ui_icons`)
+
+`Cargo.toml` に `features = ["egui"]` を指定すると、外部画像や SVG なしで全 85 種の単色線画アイコンおよびアイコン付き見出し・ボタン・トグル部品を利用できます。
+
+```rust
+use eframe::egui;
+use common_lib::desktop::{
+    UiIcon, ui_icon_button, ui_icon_button_colored, ui_icon_heading, ui_icon_selectable,
+};
+
+fn render_toolbar(ui: &mut egui::Ui, sidebar_open: &mut bool) {
+    ui_icon_heading(ui, UiIcon::Gear, "設定");
+
+    ui.horizontal(|ui| {
+        if ui_icon_button(ui, UiIcon::Save, "保存").clicked() {
+            // 保存処理
+        }
+        if ui_icon_button_colored(
+            ui,
+            UiIcon::Trash,
+            "削除",
+            Some(egui::Color32::DARK_RED),
+            Some(egui::Color32::WHITE),
+        )
+        .clicked()
+        {
+            // 削除処理
+        }
+        if ui_icon_selectable(
+            ui,
+            *sidebar_open,
+            UiIcon::Sidebar { active: *sidebar_open },
+            "",
+        )
+        .clicked()
+        {
+            *sidebar_open = !*sidebar_open;
+        }
+    });
+}
+```
+
+---
+
 ## 10. Windows トースト通知 ＆ システム効果音再生 (`desktop::toast`)
 
 `Cargo.toml` に `features = ["toast"]` を指定し、バックグラウンド処理の完了通知やエラー通知を発行します。

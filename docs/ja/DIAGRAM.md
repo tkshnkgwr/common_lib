@@ -41,7 +41,7 @@ graph TD
     crypto -->|"難読化・復号"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
     desktop -->|"二重起動・IME"| check_single_instance["check_single_instance / acquire_single_instance (_with_retry) / ime"]
-    desktop -->|"オプトイン拡張"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
+    desktop -->|"オプトイン拡張"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / ui_icons / show_toast"]
 
     text -->|"テキスト処理・変換・検索"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 

@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.0] - 2026-12-25
+
+### Added
+- **egui Monochrome Vector Line Icons (`desktop::ui_icons`, `egui` feature)**:
+  - Added 85 monochrome outline vector icons (`UiIcon`) rendered purely with `egui::Painter` primitives without external image or SVG dependencies.
+  - Provided icon painting and widget helpers (`paint_ui_icon`, `ui_icon`, `ui_icon_heading`, `ui_icon_button`, `ui_icon_button_colored`, `ui_icon_selectable`).
+  - Added bilingual 85-icon catalog (`docs/{ja,en}/UI_ICONS.md`) with a vector gallery preview (`docs/assets/ui_icons_gallery.svg`).
+
+---
+
 ## [0.6.0] - 2026-12-16
 
 ### Added

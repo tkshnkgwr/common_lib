@@ -44,6 +44,8 @@ Tracking implementation status, immediate tasks, and future backlog items for `c
   - Windows Explorer context menu and SendTo shortcut registration/removal (`ShellAppConfig`).
 - **egui Automatic Japanese Font Setup (`desktop::font`, `egui` feature)**:
   - Automatically scans and registers system Japanese fonts on Windows (Meiryo, Yu Gothic, MS Gothic), macOS, and Linux into `egui 0.38` (`Arc<FontData>`) with fallbacks to prevent tofu (□) characters.
+- **egui Monochrome Vector Line Icons (`desktop::ui_icons`, `egui` feature)**:
+  - Provides 85 monochrome outline vector icons (`UiIcon`) drawn purely with `egui::Painter` primitives (zero external image/SVG dependencies), plus icon headings, buttons, and selectable toggles (`ui_icon`, `ui_icon_heading`, `ui_icon_button`, `ui_icon_button_colored`, `ui_icon_selectable`).
 - **Windows Toast Notifications & Sounds (`desktop::toast`, `toast` feature)**:
   - Native Windows desktop toast notifications via `notify-rust` (`show_toast`).
   - Native system sound playback (Information, Warning, Error, OK) via Win32 `MessageBeep` (`play_system_sound`).

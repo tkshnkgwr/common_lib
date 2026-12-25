@@ -44,6 +44,8 @@
   - エクスプローラ右クリックメニューおよび SendTo ショートカットの登録・解除 (`ShellAppConfig`)。
 - **egui 日本語フォント自動セットアップ (`desktop::font`, `egui` feature)**:
   - Windows（メイリオ、游ゴシック、MSゴシック等）、macOS（ヒラギノ等）、Linux（Noto Sans CJK等）のシステムフォントを自動探索し、`egui 0.38`（`Arc<FontData>`）へフォールバック含めて登録。豆腐（□）文字化けを完全防止。
+- **egui 単色線画ベクターアイコン (`desktop::ui_icons`, `egui` feature)**:
+  - 外部画像・SVG 依存なしで `egui::Painter` 基本図形のみで描画する全 85 種の単色アウトラインアイコン (`UiIcon`) と、見出し・ボタン・選択可能トグル部品 (`ui_icon`, `ui_icon_heading`, `ui_icon_button`, `ui_icon_button_colored`, `ui_icon_selectable`) を提供。
 - **Windows トースト通知 ＆ 効果音 (`desktop::toast`, `toast` feature)**:
   - `notify-rust` による Windows ネイティブのデスクトップトースト通知表示 (`show_toast`)。
   - Win32 API `MessageBeep` を利用した情報音・警告音・エラー音等のシステム効果音再生 (`play_system_sound`)。

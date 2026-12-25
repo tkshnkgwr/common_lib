@@ -288,6 +288,50 @@ fn main() -> eframe::Result<()> {
 
 ---
 
+## 9.1 egui Monochrome Vector Line Icons (`desktop::ui_icons`)
+
+With `features = ["egui"]`, you can render 85 monochrome vector line icons and icon widgets (headings, buttons, and selectables) without any external image or SVG dependencies.
+
+```rust
+use eframe::egui;
+use common_lib::desktop::{
+    UiIcon, ui_icon_button, ui_icon_button_colored, ui_icon_heading, ui_icon_selectable,
+};
+
+fn render_toolbar(ui: &mut egui::Ui, sidebar_open: &mut bool) {
+    ui_icon_heading(ui, UiIcon::Gear, "Settings");
+
+    ui.horizontal(|ui| {
+        if ui_icon_button(ui, UiIcon::Save, "Save").clicked() {
+            // Save action
+        }
+        if ui_icon_button_colored(
+            ui,
+            UiIcon::Trash,
+            "Delete",
+            Some(egui::Color32::DARK_RED),
+            Some(egui::Color32::WHITE),
+        )
+        .clicked()
+        {
+            // Delete action
+        }
+        if ui_icon_selectable(
+            ui,
+            *sidebar_open,
+            UiIcon::Sidebar { active: *sidebar_open },
+            "",
+        )
+        .clicked()
+        {
+            *sidebar_open = !*sidebar_open;
+        }
+    });
+}
+```
+
+---
+
 ## 10. Windows Toast Notifications & System Sounds (`desktop::toast`)
 
 Enables native toast notifications and sounds with `features = ["toast"]`.

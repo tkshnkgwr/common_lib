@@ -5,7 +5,7 @@
 //! ## 提供モジュール
 //! - [`encoding`] - 文字コード（UTF-8, UTF-8 BOM, Shift_JIS, EUC-JP）および改行コードの自動判定・安全デコード
 //! - [`fs`] - `%USERPROFILE%` 等の環境変数展開、パス論理正規化、絵文字アイコン判定、最近使ったファイル (MRU) 管理、安全な ZIP 書庫展開 (`archive` feature)
-//! - [`desktop`] - Named Mutex によるアプリ二重起動防止、Windows IME 制御、ウィンドウ状態永続化 (`window_state` feature)、Windows シェル連携 (`windows_shell` feature)、egui 日本語フォント自動登録 (`egui` feature)、Windows トースト通知・効果音 (`toast` feature)
+//! - [`desktop`] - Named Mutex によるアプリ二重起動防止、Windows IME 制御、ウィンドウ状態永続化 (`window_state` feature)、Windows シェル連携 (`windows_shell` feature)、egui 日本語フォント自動登録・単色線画ベクターアイコン (`egui` feature)、Windows トースト通知・効果音 (`toast` feature)
 //! - [`diagnostics`] - GUI / TUI / CLI 共通のパニックログ・致命的エラーログ自動保存およびローテーション
 //! - [`crypto`] - 簡易データ難読化・復号
 //! - [`text`] - テキスト差分計算（LCS）、日本語文字種変換 (`ja_conv`)、Migemo インクリメンタル検索 (`migemo` feature)、単語出現頻度カウント、バイト数表記、タグ自動提案

@@ -37,7 +37,7 @@
 | :---------------- | :------ | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
 | `default`         | Enabled | None (Core)                                                | `encoding`, `fs` (+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), `desktop` (+`ime`)    |
 | `windows_desktop` | Off     | None (Win32)                                               | RAII single instance guard (`acquire_single_instance`, `acquire_single_instance_with_retry`)      |
-| `egui`            | Off     | `egui`                                                     | egui Japanese font setup (`setup_japanese_fonts`)                                                 |
+| `egui`            | Off     | `egui`                                                     | egui Japanese font setup (`setup_japanese_fonts`) & monochrome line icons (`ui_icons`)            |
 | `toast`           | Off     | `notify-rust`                                              | Windows desktop toast notifications (`show_toast`)                                                |
 | `window_state`    | Off     | `serde_json`                                               | Window bounds JSON persistence & multi-monitor safety guard (`WindowState`)                       |
 | `windows_shell`   | Off     | `winreg`                                                   | Windows Explorer context menu & SendTo registration (`ShellAppConfig`)                            |
@@ -120,7 +120,30 @@
 - **Description**: Automatically discovers and registers installed Japanese fonts on Windows, macOS, and Linux to prevent tofu (□) characters in `egui`. Registers fonts to Proportional and Monospace families, and sets up Serif when available.
 - **Returns**: `true` if fonts were loaded and applied, `false` otherwise.
 
-#### 2.3.3 Windows Toast Notifications & Sounds (`desktop::toast`)
+#### 2.3.3 egui Monochrome Vector Line Icons (`desktop::ui_icons`, `egui` feature)
+
+Renders 85 OS- and font-independent, high-DPI-crisp monochrome outline icons using only `egui::Painter` primitives without any external image or SVG dependencies. See [UI_ICONS.md](./UI_ICONS.md) for the complete 85-icon catalog and visual motifs.
+
+##### `enum UiIcon` (`#[non_exhaustive]`)
+- **Categories (85 variants in total)**:
+  - Files, Trees & Search (`Folder`, `FolderOpen`, `FileText`, `FilePlus`, `Search`, `ZoomIn`, `ZoomOut`, `Outline`, `Filter`, `Sort`)
+  - Layout & Window (`Sidebar { active }`, `Minimap { active }`, `Maximize`, `Minimize`, `Pin`, `CollapseAll`)
+  - Navigation & Arrows (`ArrowUp/Down/Left/Right`, `ChevronUp/Down/Left/Right`, `SwapHorizontal`, `Home`, `Menu`, `MoreHorizontal`, `MoreVertical`, `ExternalLink`)
+  - Edit, Actions & Transfer (`Pencil`, `Copy`, `Scissors`, `Clipboard`, `SelectAll`, `Save`, `Trash`, `Plus`, `Minus`, `Close`, `Undo`, `Redo`, `Download`, `Upload`, `Refresh`, `Sync`, `Printer`)
+  - Status, Notifications & Help (`Check`, `CheckCircle`, `XCircle`, `Info`, `HelpCircle`, `AlertTriangle`, `Bell`, `Lightbulb`, `Sparkles`)
+  - Settings, Display & Theme (`Gear`, `Sliders`, `Wrench`, `Keyboard`, `Eye`, `EyeOff`, `Sun`, `Moon`, `Lock`, `Unlock`, `Zap`)
+  - Media & Timers (`Play`, `Pause`, `Stop`, `SkipForward`, `VolumeOn`, `VolumeMuted`, `Stopwatch`, `Clock`)
+  - Development & Utilities (`GitBranch`, `Diagram`, `Package`, `Cloud`, `Link`, `Terminal`, `Calendar`, `Star`, `Bookmark`, `Tag`)
+
+##### Provided Functions
+- `fn paint_ui_icon(painter: &egui::Painter, rect: Rect, icon: UiIcon, color: Color32)`: Paints a monochrome line icon inside `rect` (stroke width auto-scales within `1.1px–1.8px`).
+- `fn ui_icon(ui: &mut egui::Ui, icon: UiIcon, size: f32, color: Color32) -> egui::Response`: Allocates and draws an icon widget at `size`.
+- `fn ui_icon_heading(ui: &mut egui::Ui, icon: UiIcon, title: &str)`: Draws a heading (`ui.heading` equivalent) preceded by an icon.
+- `fn ui_icon_button(ui: &mut egui::Ui, icon: UiIcon, label: &str) -> egui::Response`: Draws a standard button with an icon (icon-only compact button when `label` is empty).
+- `fn ui_icon_button_colored(ui: &mut egui::Ui, icon: UiIcon, label: &str, bg_override: Option<Color32>, fg_override: Option<Color32>) -> egui::Response`: Draws an icon button with optional custom background/foreground colors.
+- `fn ui_icon_selectable(ui: &mut egui::Ui, selected: bool, icon: UiIcon, label: &str) -> egui::Response`: Draws a selectable icon label for tabs, toggles, or settings categories.
+
+#### 2.3.4 Windows Toast Notifications & Sounds (`desktop::toast`)
 
 ##### `fn show_toast(title: &str, message: &str) -> crate::Result<()>`
 - **Description**: Shows Windows native toast notifications via `notify-rust` (`toast` feature).

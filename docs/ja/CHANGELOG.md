@@ -4,6 +4,16 @@
 
 本プロジェクトの変更履歴です。
 
+## [0.7.0] - 2026-12-25
+
+### Added
+- **egui 単色線画ベクターアイコン (`desktop::ui_icons`, `egui` feature)**:
+  - 外部画像・SVG 依存なしで `egui::Painter` 基本図形のみで描画する全 85 種の単色アウトラインアイコン (`UiIcon`) を追加。
+  - アイコン描画・UI 部品関数（`paint_ui_icon`, `ui_icon`, `ui_icon_heading`, `ui_icon_button`, `ui_icon_button_colored`, `ui_icon_selectable`）を提供。
+  - 全 85 種のカタログ（`docs/{ja,en}/UI_ICONS.md`）および自動生成ベクターギャラリー画像（`docs/assets/ui_icons_gallery.svg`）を追加。
+
+---
+
 ## [0.6.0] - 2026-12-16
 
 ### Added

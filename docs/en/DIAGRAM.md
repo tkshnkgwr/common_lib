@@ -41,7 +41,7 @@ graph TD
     crypto -->|"Obfuscate / Decrypt"| crypto_api["encrypt_data / decrypt_data / is_encrypted"]
 
     desktop -->|"Single Instance / IME"| check_single_instance["check_single_instance / acquire_single_instance (_with_retry) / ime"]
-    desktop -->|"Opt-in Extensions"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / show_toast"]
+    desktop -->|"Opt-in Extensions"| desktop_ext["window_state / shell_integration / setup_japanese_fonts / ui_icons / show_toast"]
 
     text -->|"Text / Convert / Search"| text_api["compute_diff / convert_text / MigemoEngine / count_occurrences / format_bytes / suggest_tags"]
 

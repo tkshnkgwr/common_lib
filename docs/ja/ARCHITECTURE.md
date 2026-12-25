@@ -76,7 +76,8 @@ common_lib/
 │       ├── SECURITY.md     # セキュリティポリシー
 │       ├── SPEC.md         # 機能・API仕様書
 │       ├── TESTING.md      # テスト方針・実行ガイド
-│       └── TODO.md         # 開発ロードマップ・Todo管理
+│       ├── TODO.md         # 開発ロードマップ・Todo管理
+│       └── UI_ICONS.md     # 単色線画ベクターアイコン全85種カタログ
 ├── src/                    # ソースコード
 │   ├── auto_update/        # 脱皮型自己更新＆インプレース・スワップエンジン (auto_update feature)
 │   │   ├── check.rs        # GitHub Releases API 照会・ETag/TTLキャッシュ・SemVer比較
@@ -100,6 +101,7 @@ common_lib/
 │   │   ├── ime.rs               # Windows IME ON/OFF 状態取得・制御
 │   │   ├── shell_integration.rs # Windows 右クリックメニュー＆SendTo 連携 (windows_shell feature)
 │   │   ├── toast.rs             # Windows トースト通知＆効果音 (toast feature)
+│   │   ├── ui_icons.rs          # egui 単色線画ベクターアイコン85種＆UI部品 (egui feature)
 │   │   └── window_state.rs      # ウィンドウ状態永続化＆画面外脱出防止 (window_state feature)
 │   ├── diagnostics/
 │   │   ├── mod.rs               # diagnostics モジュール定義・再エクスポート

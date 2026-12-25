@@ -29,6 +29,7 @@
 | `desktop::window_state`      | `window_state` (オプトイン)  | ウィンドウ位置・サイズ永続化＆画面外脱出防止ガード (`WindowState`)               |
 | `desktop::shell_integration` | `windows_shell` (オプトイン) | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                 |
 | `desktop::font`              | `egui` (オプトイン)          | システム日本語フォント自動探索＆豆腐化防止 (`setup_japanese_fonts`)              |
+| `desktop::ui_icons`          | `egui` (オプトイン)          | 単色線画ベクターアイコン85種＆UI部品 ([カタログ](docs/ja/UI_ICONS.md))           |
 | `desktop::toast`             | `toast` (オプトイン)         | Windows トースト通知 (`show_toast`), システム効果音 (`play_system_sound`)        |
 | `auto_update`                | `auto_update` (オプトイン)   | GitHub Releases 照会・SHA-256検証・自己更新スワップ (`UpdateManager`)            |
 | `auto_update::egui_ui`       | `auto_update` + `egui`       | egui タイトルバー向け更新バッジ＆確認ダイアログ制御 (`TitlebarUpdateController`) |
@@ -43,7 +44,7 @@
 # 基本機能のみ（CLIツール向け軽量構成）
 common_lib = { path = "../common_lib" }
 
-# egui アプリ向け（日本語フォント設定を有効化）
+# egui アプリ向け（日本語フォント設定・単色線画アイコンを有効化）
 # common_lib = { path = "../common_lib", features = ["egui"] }
 
 # トースト通知機能を利用する場合

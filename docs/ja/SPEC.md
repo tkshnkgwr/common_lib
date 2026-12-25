@@ -37,7 +37,7 @@
 | :---------------- | :--------- | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
 | `default`         | 有効       | なし (コア)                                                | `encoding`, `fs` (基本+`recent`), `diagnostics`, `crypto`, `text` (+`ja_conv`), 基本 `desktop` (+`ime`)  |
 | `windows_desktop` | 無効       | なし (Win32)                                               | RAII ガード方式の二重起動防止 (`acquire_single_instance`, `acquire_single_instance_with_retry`)          |
-| `egui`            | 無効       | `egui`                                                     | egui 向け日本語フォント自動探索＆登録 (`setup_japanese_fonts`)                                           |
+| `egui`            | 無効       | `egui`                                                     | egui 向け日本語フォント自動設定 (`setup_japanese_fonts`)・単色線画アイコン (`ui_icons`)                  |
 | `toast`           | 無効       | `notify-rust`                                              | Windows デスクトップトースト通知 (`show_toast`)                                                          |
 | `window_state`    | 無効       | `serde_json`                                               | ウィンドウ位置・サイズ永続化＆マルチモニタ画面外脱出防止ガード (`WindowState`)                           |
 | `windows_shell`   | 無効       | `winreg`                                                   | Windows 右クリックメニュー＆SendTo 登録・解除 (`ShellAppConfig`)                                         |
@@ -121,7 +121,30 @@
 - **説明**: Windows（メイリオ、游ゴシック、MSゴシック等）、macOS（ヒラギノ等）、Linux（Noto Sans CJK等）のシステム日本語フォントを自動探索し、`egui::Context` の Proportional および Monospace のフォールバックに登録します。明朝系フォントも検出した場合は `serif` ファミリとして登録します。
 - **戻り値**: 登録に成功した場合は `true`、見つからなかった場合は `false`。
 
-#### 2.3.3 Windows トースト通知 ＆ 効果音 (`desktop::toast`)
+#### 2.3.3 egui 単色線画ベクターアイコン (`desktop::ui_icons`, `egui` feature)
+
+外部画像や SVG 依存を使わず、`egui::Painter` の基本図形プリミティブのみで OS・フォント非依存かつ高 DPI 対応の単色アウトラインアイコン（全 85 種）を描画します。全 85 種の詳細・モチーフ一覧は [UI_ICONS.md](./UI_ICONS.md) を参照してください。
+
+##### `enum UiIcon` (`#[non_exhaustive]`)
+- **カテゴリ（全 85 バリアント）**:
+  - ファイル・ツリー・検索 (`Folder`, `FolderOpen`, `FileText`, `FilePlus`, `Search`, `ZoomIn`, `ZoomOut`, `Outline`, `Filter`, `Sort`)
+  - レイアウト・ウィンドウ (`Sidebar { active }`, `Minimap { active }`, `Maximize`, `Minimize`, `Pin`, `CollapseAll`)
+  - ナビゲーション・矢印 (`ArrowUp/Down/Left/Right`, `ChevronUp/Down/Left/Right`, `SwapHorizontal`, `Home`, `Menu`, `MoreHorizontal`, `MoreVertical`, `ExternalLink`)
+  - 編集・操作・転送 (`Pencil`, `Copy`, `Scissors`, `Clipboard`, `SelectAll`, `Save`, `Trash`, `Plus`, `Minus`, `Close`, `Undo`, `Redo`, `Download`, `Upload`, `Refresh`, `Sync`, `Printer`)
+  - ステータス・通知・ヘルプ (`Check`, `CheckCircle`, `XCircle`, `Info`, `HelpCircle`, `AlertTriangle`, `Bell`, `Lightbulb`, `Sparkles`)
+  - 設定・表示・テーマ (`Gear`, `Sliders`, `Wrench`, `Keyboard`, `Eye`, `EyeOff`, `Sun`, `Moon`, `Lock`, `Unlock`, `Zap`)
+  - メディア・タイマー (`Play`, `Pause`, `Stop`, `SkipForward`, `VolumeOn`, `VolumeMuted`, `Stopwatch`, `Clock`)
+  - 開発・ユーティリティ (`GitBranch`, `Diagram`, `Package`, `Cloud`, `Link`, `Terminal`, `Calendar`, `Star`, `Bookmark`, `Tag`)
+
+##### 提供関数
+- `fn paint_ui_icon(painter: &egui::Painter, rect: Rect, icon: UiIcon, color: Color32)`: 指定矩形内に単色線画アイコンを描画（線幅はサイズに応じて `1.1px〜1.8px` に自動調整）。
+- `fn ui_icon(ui: &mut egui::Ui, icon: UiIcon, size: f32, color: Color32) -> egui::Response`: 指定サイズのアイコンウィジェットを配置。
+- `fn ui_icon_heading(ui: &mut egui::Ui, icon: UiIcon, title: &str)`: アイコン付き見出し（`ui.heading` 相当）を描画。
+- `fn ui_icon_button(ui: &mut egui::Ui, icon: UiIcon, label: &str) -> egui::Response`: アイコン付き標準ボタン（`label` が空文字ならアイコンのみのコンパクトボタン）。
+- `fn ui_icon_button_colored(ui: &mut egui::Ui, icon: UiIcon, label: &str, bg_override: Option<Color32>, fg_override: Option<Color32>) -> egui::Response`: 任意の背景色・前景色指定付きアイコンボタン。
+- `fn ui_icon_selectable(ui: &mut egui::Ui, selected: bool, icon: UiIcon, label: &str) -> egui::Response`: タブ・トグル・設定カテゴリ用の選択可能アイコン付きラベル。
+
+#### 2.3.4 Windows トースト通知 ＆ 効果音 (`desktop::toast`)
 
 ##### `fn show_toast(title: &str, message: &str) -> crate::Result<()>`
 - **説明**: `toast` フィーチャー有効時、`notify-rust` を通じて Windows ネイティブのトースト通知を表示します。フィーチャー無効時はエラーを返します。

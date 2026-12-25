@@ -2,7 +2,7 @@
 //!
 //! デスクトップアプリケーション向けのユーティリティ機能を提供します。
 //! 主に、Named Mutex を使用したアプリケーションの二重起動防止機能、egui 日本語フォント設定、
-//! Windows トースト通知およびシステム効果音の再生機能を提供します。
+//! egui 単色線画ベクターアイコン描画、Windows トースト通知およびシステム効果音の再生機能を提供します。
 
 use crate::Result;
 
@@ -12,6 +12,8 @@ pub mod ime;
 #[cfg(feature = "windows_shell")]
 pub mod shell_integration;
 pub mod toast;
+#[cfg(feature = "egui")]
+pub mod ui_icons;
 #[cfg(feature = "window_state")]
 pub mod window_state;
 
@@ -21,6 +23,11 @@ pub use ime::{get_ime_open_status, set_ime_open_status};
 #[cfg(feature = "windows_shell")]
 pub use shell_integration::{DEFAULT_TEXT_FILE_EXTENSIONS, ShellAppConfig, ShellIntegrationState};
 pub use toast::{SoundType, play_system_sound, show_toast};
+#[cfg(feature = "egui")]
+pub use ui_icons::{
+    UiIcon, paint_ui_icon, ui_icon, ui_icon_button, ui_icon_button_colored, ui_icon_heading,
+    ui_icon_selectable,
+};
 #[cfg(feature = "window_state")]
 pub use window_state::{RectBounds, WindowConstraints, WindowState, get_current_screen_bounds};
 
